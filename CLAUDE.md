@@ -1,0 +1,131 @@
+# CLAUDE.md — Kesha la Usiku (Mate Generous App)
+
+Faili hili ni "kumbukumbu" ya project. Linasomwa kiotomatiki mwanzoni mwa kila session. Ni chanzo kikuu cha ukweli kuhusu project hii: lisome kwanza, liamini, na liweke likiwa sahihi.
+
+## 🔒 SHERIA ZA KUDUMU (Claude: soma na fuata hizi kila session)
+
+**A. Mwanzo wa session**
+- Soma faili hili lote kabla ya kufanya kitu chochote.
+- Kama sehemu zilizo chini bado zina [placeholders]: chunguza code, jaza kila sehemu, commit na push, kisha nieleze kwa ufupi ulichojaza.
+- Kama faili tayari limejazwa: nieleze kwa mistari 3-5 hali ilivyo sasa na hatua inayofuata, kisha niulize tuanze na nini. Usianze kazi kabla sijajibu.
+- Usisome files nyingi bila sababu. Soma tu zinazohitajika kwa kazi iliyopo, ili kuokoa token.
+
+**B. Wakati wa kazi**
+- Fuata Maamuzi muhimu na Conventions zilizo hapa chini. Usizijadili upya bila sababu.
+- Ukitaka kufanya kitu kinachopingana na faili hili, niulize kwanza.
+- Kabla ya mabadiliko makubwa (kufuta files, kubadilisha database schema, kubadilisha stack, ku-install dependencies mpya), nieleze mpango kwa ufupi na usubiri nikubali.
+- Kazi ikiwa na hatua nyingi, fanya hatua moja baada ya nyingine na uthibitishe kila moja inafanya kazi.
+- Majibu yawe mafupi na ya moja kwa moja. Usirudie code nzima kama umebadilisha mistari michache tu.
+
+**C. Ku-update faili hili (kiotomatiki)**
+- Kila unapokamilisha kazi kamili (feature, bug fix, refactor, au badiliko la muundo), update faili hili KABLA ya ku-commit, na mabadiliko yake yaingie kwenye commit ile ile.
+- Sehemu za ku-update: Hali ilivyo sasa, Hatua zinazofuata, Maamuzi muhimu, Bugs zinazojulikana, na Stack / Muundo / Commands / Env vars zikibadilika.
+- Usi-update kwa kila badiliko dogo (typo, mstari mmoja). Ni kwa kila kazi iliyokamilika tu.
+- Nikisema "tumemaliza", fanya update ya mwisho, commit, push, kisha nionyeshe kwa ufupi ulichobadilisha.
+
+**D. Ubora wa faili hili**
+- Andika hali ya sasa tu, sio historia.
+- Lisizidi mistari ~200. Likikaribia, fupisha na ondoa maelezo yaliyopitwa na wakati.
+- Usiguse sehemu ambazo hazijabadilika.
+- KAMWE usiweke password, API keys, tokens, au data binafsi humu.
+
+**E. Git**
+- Commit messages ziwe wazi, kwa mfano: `feat: ongeza login ya Google`, `fix: rekebisha hesabu ya bei`.
+- Usi-push kwenye main moja kwa moja kama project inatumia branches. Angalia sehemu ya Conventions.
+- Usi-commit .env au files zenye siri.
+
+## 📌 Project ni nini
+App ya Android ya maktaba ya Kikristo kwa Kiswahili (na Kiingereza), yenye ibada ya kila usiku **Kesha la Usiku** kama bidhaa kuu, pamoja na idara nyingine (Asubuhi ya Tumaini, Weary Souls, Ndoa & Familia, Unabii, Mahubiri…). Ni ya mteja wa Jamii Digital Agency. Lengo: kusoma na kusikiliza ibada, maudhui ya bure na ya kulipia (subscriptions), na admin anayeongeza idara na maudhui bila kutoa toleo jipya la app.
+
+## 🛠️ Tech stack
+- Lugha: Python 3.13 (backend), Dart (app)
+- Frontend: Flutter 3.50 (Material 3 kupitia `package:material_ui`), Android pekee kwa Phase One
+- Backend: Django 5.1 + Django REST Framework, JWT (simplejwt), admin ya Unfold
+- Database: Supabase Postgres (session pooler); SQLite ukiwa local
+- Auth: JWT ya backend yenyewe (email au namba ya simu + nenosiri), kurejesha nenosiri kwa namba ya tarakimu 6 kwa email
+- Hosting / Deploy: Render (free, `render.yaml`), APK kupitia Codemagic (`codemagic.yaml`, mashine ya bure `mac_mini_m2`)
+- Huduma za nje: Supabase Storage (picha public, audio private kwa signed URLs), Brevo SMTP (email), UptimeRobot (kuzuia Render isilale). Malipo: gateway bado haijachaguliwa (sandbox kwa sasa)
+
+## 📁 Muundo wa project
+```
+backend/config/          # settings, urls
+backend/apps/accounts/   # users, login, kurejesha nenosiri
+backend/apps/catalog/    # idara, series, maudhui, home sections, import ya JSON, seed ya sampuli
+backend/apps/library/    # bookmarks, favourites, historia, streak
+backend/apps/subscriptions/ # plans, subscriptions, purchases, entitlements.py (nani anafungua nini)
+backend/apps/payments/   # transactions, gateway adapter (sandbox)
+backend/apps/audit/      # audit log ya hatua za mkono
+mobile/lib/screens/      # screens zote za app
+mobile/lib/api/          # ApiClient (offline-first cache), models
+mobile/lib/i18n/strings.dart # maneno yote ya UI (SW + EN)
+mobile/lib/theme/palette.dart # rangi na theme
+mobile/lib/widgets/      # common, art (picha/icons), live (data inayojisasisha), shell (header + menyu)
+mobile/assets/           # fonts (Lora, Plus Jakarta Sans), images
+docs/                    # ARCHITECTURE, API, PAYMENTS, CONTENT_IMPORT, screenshots
+```
+
+## ▶️ Jinsi ya ku-run
+```
+cd backend && python3 -m venv ../.venv && . ../.venv/bin/activate && pip install -r requirements.txt
+DJANGO_DEBUG=1 python manage.py migrate && DJANGO_DEBUG=1 python manage.py runserver
+DJANGO_DEBUG=1 python manage.py test
+python manage.py import_content faili.json [--replace-samples] [--dry-run]
+
+cd mobile && flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
+flutter analyze && flutter test
+flutter build apk --release --dart-define=API_BASE_URL=https://mate-generous-api.onrender.com
+```
+
+## 🔑 Environment variables
+Backend (Render): `DJANGO_DEBUG`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_SECURE_SSL_REDIRECT`, `DATABASE_URL`, `CORS_ALLOWED_ORIGINS`, `SHARE_BASE_URL`, `PAYMENT_GATEWAY`, `PAYMENT_CALLBACK_SECRET`, `ALLOW_SANDBOX_PAYMENTS`, `SUPABASE_S3_ENDPOINT`, `SUPABASE_S3_REGION`, `SUPABASE_S3_ACCESS_KEY_ID`, `SUPABASE_S3_SECRET_ACCESS_KEY`, `SUPABASE_PUBLIC_BUCKET`, `SUPABASE_PRIVATE_BUCKET`, `SIGNED_URL_SECONDS`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_FULL_NAME`, `DJANGO_SUPERUSER_PASSWORD`.
+App (build): `API_BASE_URL` (`--dart-define`).
+Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWORD`, `CM_KEY_ALIAS`, `CM_KEY_PASSWORD`.
+
+## 🧭 Maamuzi muhimu
+- Idara, series, home sections na plans zinaendeshwa na admin, kwa sababu mteja anataka kuongeza vitu bila app mpya.
+- `entitlements.py` pekee ndiyo inaamua kufungua maudhui (free / subscriber / premium + purchases), ili sheria zisitofautiane.
+- Purchase ni tofauti na Subscription, ili vitu vilivyonunuliwa vibaki usajili ukiisha.
+- Kila hatua ya mkono ya kifedha au entitlement inaandikwa kwenye AuditLog, kwa sababu ni sharti la mteja.
+- Malipo yanapitia gateway adapter (sandbox sasa), ili kubadilisha gateway kusiguse sehemu nyingine.
+- App ni offline-first (cache kwenye simu + prefetch ya jumbe 60), kwa sababu Render ya bure inalala na mtandao si wa uhakika.
+- Bei za plans zinatoka admin (sio kwenye app), kwa uamuzi wa mteja.
+- Jina la app ni **Kesha la Usiku**; header: ☰ kushoto, jina katikati, 🔍 kulia; SW/EN ndogo kwenye menyu, sio juu (mrejesho wa mteja).
+- Kushiriki ujumbe ni kwa wenye usajili hai tu (mrejesho wa mteja).
+- Muonekano ni template iliyoidhinishwa (bluu-zambarau ya usiku + dhahabu, msalaba); msomaji ni cream kwa default.
+- Hakuna mwezi kama alama; msalaba ndio utambulisho, kwa sababu ni app ya Kikristo.
+- Kila APK inasainiwa kwa upload key moja ya kudumu, ili kusasisha bila kufuta app.
+- Fonti ziko ndani ya app (OFL), ili zifanye kazi bila mtandao.
+
+## 📐 Conventions
+- Naming: Python `snake_case`; Dart `camelCase` kwa variables, `PascalCase` kwa classes/widgets.
+- Mtindo wa code: maneno yote ya UI yapitie `context.s` (`lib/i18n/strings.dart`), rangi zipitie `context.pal`; data ya skrini ipitie `LiveData` ili ijisasishe kutoka cache.
+- Lugha ya UI: Kiswahili (default) na Kiingereza; maudhui yanabaki lugha yaliyoandikwa.
+- Git workflow: kazi kwenye branch `claude/eloquent-wright-9fvnov`; push inakwenda kwenye branch hiyo **na** `main` kwa pamoja (Render na Codemagic zinadeploy kutoka hapo). Commit author: anwani ya GitHub noreply.
+- Tests: backend `manage.py test`, app `flutter test` (pamoja na test ya simu ndogo 360px kwa SW na EN) zipite kabla ya push.
+- Epuka: ku-commit `.env`, `key.properties`, `*.jks`; golden tests kwenye repo (zinatofautiana kati ya Linux na Mac ya Codemagic); jina "Mate Generous" kwenye UI; picha za mwezi.
+
+## ✅ Hali ilivyo sasa (toleo 0.5.0, ~45% ya Phase One kwa mteja)
+Imekamilika:
+- Backend: auth, kurejesha nenosiri, idara/series/maudhui, home sections, search, topics, library + streak, subscription engine, payments (sandbox), audit log, import ya JSON kwenye admin, Supabase Storage.
+- App: muonekano wa template kwenye screens zote, header + menyu ya pembeni, SW/EN, msomaji (cream/usiku, Aa), audio player ya background, offline cache, splash yenye logo, Shiriki kwa wanachama.
+- Deploy: Render (auto kutoka push), Codemagic (auto kupitia webhook), signing ya kudumu.
+- Maudhui: jumbe 8 za Kesha la Usiku (25 Nov – 2 Des) zimepakiwa; sampuli zimefutwa.
+
+Inaendelea:
+- Maudhui zaidi kutoka ChatGPT (lengo ~250), na audio.
+
+## 🐛 Bugs zinazojulikana
+- App kwenye simu haijisasishi yenyewe: Codemagic inajenga APK, lakini lazima ipakuliwe na kusakinishwa kwa mkono; email ya testers kwenye `codemagic.yaml` bado ni `tester@example.com`.
+- Picha zimekatwa kutoka kolaji (resolution ndogo) na logo ni ya muda, hadi mteja alete faili kamili.
+- Bila vigezo vya Supabase Storage kwenye Render, faili zinazopakiwa hupotea kila deploy; bila vya Brevo, email za nenosiri hazitumwi.
+- Maandiko ya Biblia kutoka ChatGPT yanaweza yasilingane na SUV; yakaguliwe kabla ya kuchapisha.
+
+## 🎯 Hatua zinazofuata (kwa kipaumbele)
+1. Uamuzi wa malipo: Google Play Billing dhidi ya mobile money, na gateway (AzamPay/Selcom); kisha kujenga kipengele 8.
+2. Logo rasmi na picha kamili kutoka kwa mteja; uamuzi wa `applicationId` kabla ya Play Store.
+3. Play Console (Organization, D-U-N-S) → Internal testing, ili testers wapate updates zenyewe.
+4. Kuweka Supabase Storage na Brevo kwenye Render; email za testers kwenye Codemagic.
+5. Kupakia maudhui (archive ya nyuma + idara zote) na audio (sauti ya mchungaji au Azure TTS).
+
+Ilisasishwa mwisho: 2026-11-30
