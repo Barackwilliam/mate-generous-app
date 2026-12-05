@@ -10,6 +10,7 @@ Base URL: `/api/`. Send `Authorization: Bearer <access token>` once the user is 
 | POST | `auth/token/refresh/` | `refresh` → new `access` (and rotated `refresh`) |
 | GET/PATCH | `auth/me/` | profile (`full_name`, `phone`) |
 | POST | `auth/me/password/` | `old_password, new_password` |
+| POST | `auth/me/delete/` | `password`. Deletes the account: personal data and library removed, payment records kept anonymously (phone masked), audit entry written. 204. Staff get 403. |
 | POST | `auth/password/forgot/` | `identifier` (email or phone): emails a 6-digit code, valid 15 min. Same reply whether or not the account exists |
 | POST | `auth/password/reset/` | `identifier, code, new_password` → `{user, tokens}`. 5 wrong codes lock that code |
 
@@ -45,3 +46,5 @@ Base URL: `/api/`. Send `Authorization: Bearer <access token>` once the user is 
 | GET | `payments/<reference>/` | poll until `success` or `failed` (asks the gateway) |
 | GET | `payments/mine/` | my transactions (receipts) |
 | POST | `payments/callback/<gateway>/` | server-to-server only, signature required |
+
+Public web page for deleting an account without the app (the Google Play "delete account URL"): `/account/delete/`.

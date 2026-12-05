@@ -6,7 +6,9 @@ import 'package:http/testing.dart';
 import 'package:mate_generous/api/api_client.dart';
 import 'package:mate_generous/api/cache_store.dart';
 import 'package:mate_generous/audio/audio_controller.dart';
+import 'package:flutter/services.dart';
 import 'package:mate_generous/main.dart';
+import 'package:mate_generous/reminder/reminder.dart';
 import 'package:mate_generous/screens/account_screen.dart';
 import 'package:mate_generous/screens/auth_screen.dart';
 import 'package:mate_generous/screens/plans_screen.dart';
@@ -72,12 +74,14 @@ final routes = <String, Object>{
 };
 
 int requests = 0;
+final sent = <http.Request>[];
 
 ApiClient fakeApi({CacheStore? cache, bool offline = false}) => ApiClient(
       baseUrl: 'https://api.test',
       cache: cache ?? MemoryCacheStore(),
       client: MockClient((req) async {
         requests++;
+        sent.add(req);
         if (offline) throw http.ClientException('no network');
         final body = routes[req.url.path];
         if (body == null) return http.Response('{"detail":"Not found"}', 404);
@@ -363,5 +367,61 @@ void main() {
     expect(state.fontScale, AppState.maxFont);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getDouble('fontScale'), AppState.maxFont);
+  });
+  test('nightly reminder: on at 21:00 by default, follows the language and can be switched off', () async {
+    final calls = <MethodCall>[];
+    const channel = MethodChannel('kesha/reminder-test');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      return call.method == 'requestPermission' ? true : null;
+    });
+    SharedPreferences.setMockInitialValues({});
+    final state = AppState(fakeApi(), reminder: const NightlyReminder(channel));
+    await state.load();
+    final first = calls.firstWhere((c) => c.method == 'set').arguments as Map;
+    expect(first['enabled'], isTrue);
+    expect((first['hour'], first['minute']), (21, 0));
+    expect((first['bodies'] as List).length, 7);
+    expect(first['bodies'][0], startsWith('Ujumbe wa leo'));
+
+    await state.setLang('en');
+    expect((calls.lastWhere((c) => c.method == 'set').arguments as Map)['bodies'][0], startsWith("Tonight's message"));
+
+    await state.setReminder(hour: 20, minute: 30);
+    expect(calls.last.method, 'requestPermission');
+    final moved = calls.lastWhere((c) => c.method == 'set').arguments as Map;
+    expect((moved['hour'], moved['minute']), (20, 30));
+
+    await state.setReminder(on: false);
+    expect((calls.lastWhere((c) => c.method == 'set').arguments as Map)['enabled'], isFalse);
+    final prefs = await SharedPreferences.getInstance();
+    expect((prefs.getBool('reminderOn'), prefs.getInt('reminderHour')), (false, 20));
+  });
+
+  testWidgets('account: reminder card shows the time; delete account asks for the password and signs out', (tester) async {
+    tallPhone(tester);
+    routes['/api/auth/me/'] = {'email': 'neema@example.com', 'full_name': 'Neema Joseph'};
+    routes['/api/subscriptions/me/'] = {'tier': null, 'expires_at': null, 'history': []};
+    routes['/api/auth/me/delete/'] = {};
+    SharedPreferences.setMockInitialValues({'refresh': 'r', 'access': 'a'});
+    final state = AppState(fakeApi());
+    await state.load();
+    await tester.pumpWidget(page(state, const AccountScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('Ukumbusho wa kila usiku'), findsOneWidget);
+    expect(find.text('Kila siku saa 21:00'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Futa akaunti'));
+    await tester.tap(find.text('Futa akaunti'));
+    await tester.pumpAndSettle();
+    expect(find.text('Weka nenosiri lako kuthibitisha'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'Siri-Yangu-1');
+    await tester.tap(find.text('Futa kabisa'));
+    await tester.pumpAndSettle();
+    final del = sent.lastWhere((r) => r.url.path == '/api/auth/me/delete/');
+    expect(del.method, 'POST');
+    expect(jsonDecode(del.body), {'password': 'Siri-Yangu-1'});
+    expect(state.user, isNull);
+    expect(state.isSignedIn, isFalse);
   });
 }

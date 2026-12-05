@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -60,6 +62,23 @@ class RootShell extends StatefulWidget {
 class _RootShellState extends State<RootShell> {
   int _index = 0;
   final _scaffold = GlobalKey<ScaffoldState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // Let the home screen appear first, then ask once for notification permission.
+    _askLater = Timer(const Duration(seconds: 2), () {
+      if (mounted) context.read<AppState>().askReminderPermissionOnce();
+    });
+  }
+
+  Timer? _askLater;
+
+  @override
+  void dispose() {
+    _askLater?.cancel();
+    super.dispose();
+  }
 
   void _goToTab(int i) {
     if (_scaffold.currentState?.isDrawerOpen ?? false) Navigator.of(context).pop();

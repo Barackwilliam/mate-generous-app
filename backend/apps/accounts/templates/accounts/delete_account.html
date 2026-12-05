@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Futa akaunti · Kesha la Usiku</title>
+<style>
+  body{margin:0;min-height:100vh;background:linear-gradient(#070a26,#141048);color:#f2eee4;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center}
+  main{max-width:460px;width:100%;padding:40px 16px}
+  h1{font-family:Georgia,serif;color:#ffc23d;letter-spacing:1px;margin:0 0 4px}
+  .card{background:#1a1f52;border:1px solid #2d3270;border-radius:16px;padding:20px;margin-top:20px}
+  label{display:block;font-weight:600;margin:14px 0 6px}
+  input[type=text],input[type=password]{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #3a3f80;background:#0e1238;color:#fff;font-size:16px}
+  .check{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:400}
+  button{margin-top:18px;width:100%;padding:14px;border:0;border-radius:999px;background:#e5484d;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+  .err{background:#4a1520;border:1px solid #e5484d;padding:10px 12px;border-radius:10px;margin-top:14px}
+  .ok{color:#7ee2a8}
+  ul{padding-left:20px} small{color:#b9b6d0}
+</style>
+</head>
+<body><main>
+  <h1>KESHA LA USIKU</h1>
+  <div>Futa akaunti yako · <i>Delete your account</i></div>
+  {% if done %}
+    <div class="card"><h2 class="ok">Akaunti imefutwa.</h2><p>Taarifa zako binafsi zimeondolewa. Asante kwa kuwa nasi. Mungu akubariki.</p><small>Your account has been deleted.</small></div>
+  {% else %}
+  <div class="card">
+    <b>Kitakachofutwa mara moja:</b>
+    <ul><li>Jina, email, namba ya simu na nenosiri</li><li>Ulichohifadhi, historia ya kusoma na mfululizo (streak)</li></ul>
+    <b>Kitakachobaki (bila jina lako):</b>
+    <ul><li>Kumbukumbu za malipo, kwa sababu sheria za kodi na ukaguzi zinazitaka</li></ul>
+    <small>Usajili uliobaki hautarudishwa na hauwezi kurejeshwa. You can also delete from the app: Menyu → Akaunti na Mipangilio → Futa akaunti.</small>
+    <form method="post">{% csrf_token %}
+      {% if error %}<div class="err">{{ error }}</div>{% endif %}
+      <label for="identifier">Email au namba ya simu</label>
+      <input id="identifier" name="identifier" type="text" autocomplete="username" required value="{{ identifier }}">
+      <label for="password">Nenosiri</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <label class="check"><input type="checkbox" name="confirm" value="1"> Naelewa kwamba akaunti yangu itafutwa kabisa.</label>
+      <button type="submit">Futa akaunti yangu</button>
+    </form>
+  </div>
+  {% endif %}
+</main></body></html>

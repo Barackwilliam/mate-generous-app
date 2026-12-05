@@ -187,6 +187,45 @@ class S {
   String get splashVerse => _('“Neno lako ni taa ya miguu yangu,\nNa mwanga wa njia yangu.”', '“Thy word is a lamp unto my feet,\nand a light unto my path.”');
   String get splashVerseRef => _('ZABURI 119:105', 'PSALM 119:105');
   String get byPastor => _('NA PASTOR MAKORE', 'WITH PASTOR MAKORE');
+  // ---- Nightly reminder
+  String get reminderTitle => 'Kesha la Usiku';
+  String get reminderChannel => _('Ukumbusho wa Kesha', 'Kesha reminder');
+  List<String> get reminderBodies => en
+      ? const [
+          "Tonight's message is ready. Spend a few quiet minutes with God before you sleep.",
+          "God's Word is waiting for you tonight. Open today's Kesha.",
+          'End your day in prayer. Tonight\'s devotional is ready.',
+          '"Thy word is a lamp unto my feet." Read tonight\'s message.',
+          'Rest in the heart of God. A new Kesha message is waiting for you.',
+          'Before the day closes, let His Word speak to you. Tonight\'s Kesha is here.',
+          'Your nightly time with God: the message for today is ready.',
+        ]
+      : const [
+          'Ujumbe wa leo uko tayari. Tenga dakika chache na Mungu kabla ya kulala.',
+          'Neno la Mungu linakusubiri usiku huu. Fungua Kesha la leo.',
+          'Maliza siku yako kwa maombi. Ibada ya usiku huu iko tayari.',
+          '"Neno lako ni taa ya miguu yangu." Soma ujumbe wa usiku huu.',
+          'Pumzika moyoni mwa Mungu. Ujumbe mpya wa Kesha unakungoja.',
+          'Kabla siku haijaisha, acha Neno lake liseme nawe. Kesha la leo limefika.',
+          'Muda wako wa usiku na Mungu: ujumbe wa leo uko tayari.',
+        ];
+  String get reminder => _('Ukumbusho wa kila usiku', 'Nightly reminder');
+  String reminderAt(String time) => _('Kila siku saa $time', 'Every day at $time');
+  String get reminderOff => _('Umezimwa', 'Off');
+  String get changeTime => _('Badili muda', 'Change time');
+  String get notificationsBlocked =>
+      _('Notification zimezuiwa. Ziruhusu kwenye Mipangilio ya simu → Programu → Kesha la Usiku.',
+          'Notifications are blocked. Allow them in phone Settings → Apps → Kesha la Usiku.');
+
+  // ---- Delete account
+  String get deleteAccount => _('Futa akaunti', 'Delete account');
+  String get deleteAccountBody => _(
+      'Jina, email, namba ya simu, ulichohifadhi na historia ya kusoma vitafutwa kabisa. Kumbukumbu za malipo hubaki bila jina lako kwa sababu za kisheria. Usajili uliobaki hautarudishwa.',
+      'Your name, email, phone number, saved items and reading history will be deleted for good. Payment records are kept without your name for legal reasons. Any remaining subscription is not refunded.');
+  String get enterPasswordToConfirm => _('Weka nenosiri lako kuthibitisha', 'Enter your password to confirm');
+  String get deleteForever => _('Futa kabisa', 'Delete for good');
+  String get accountDeleted => _('Akaunti yako imefutwa. Mungu akubariki.', 'Your account has been deleted. God bless you.');
+
   String get libraryLine => _('Maktaba ya Kikristo ya Kidijitali', 'Christian Digital Library');
   String get exploreMore => _('Gundua Zaidi', 'Explore more');
   String get otherResults => _('Matokeo mengine', 'Other results');

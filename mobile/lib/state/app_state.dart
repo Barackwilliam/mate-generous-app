@@ -5,12 +5,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../api/api_client.dart';
 import '../api/models.dart';
 import '../i18n/strings.dart';
+import '../reminder/reminder.dart';
 
 /// App-wide state: who is signed in, language and reading preferences.
 class AppState extends ChangeNotifier {
-  AppState(this.api);
+  AppState(this.api, {this.reminder = const NightlyReminder()});
 
   final ApiClient api;
+  final NightlyReminder reminder;
+
+  /// The nightly Kesha reminder: on by default at 21:00.
+  bool reminderOn = true;
+  int reminderHour = NightlyReminder.defaultHour;
+  int reminderMinute = NightlyReminder.defaultMinute;
   AppUser? user;
   ThemeMode themeMode = ThemeMode.dark;
   double fontScale = 1.0;
@@ -35,6 +42,10 @@ class AppState extends ChangeNotifier {
     fontScale = prefs.getDouble('fontScale') ?? 1.0;
     lang = prefs.getString('lang') ?? 'sw';
     readerLight = prefs.getBool('readerLight') ?? true;
+    reminderOn = prefs.getBool('reminderOn') ?? true;
+    reminderHour = prefs.getInt('reminderHour') ?? NightlyReminder.defaultHour;
+    reminderMinute = prefs.getInt('reminderMinute') ?? NightlyReminder.defaultMinute;
+    _applyReminder();
     await api.loadTokens();
     if (api.isSignedIn) {
       try {
@@ -50,7 +61,34 @@ class AppState extends ChangeNotifier {
   Future<void> setLang(String value) async {
     lang = value == 'en' ? 'en' : 'sw';
     notifyListeners();
+    _applyReminder(); // the notification speaks the chosen language
     (await SharedPreferences.getInstance()).setString('lang', lang);
+  }
+
+  Future<void> _applyReminder() =>
+      reminder.apply(enabled: reminderOn, hour: reminderHour, minute: reminderMinute, s: s);
+
+  /// Turns the reminder on or off, or moves it. Turning it on asks Android
+  /// for permission to notify; returns false when notifications are blocked.
+  Future<bool> setReminder({bool? on, int? hour, int? minute}) async {
+    reminderOn = on ?? reminderOn;
+    reminderHour = hour ?? reminderHour;
+    reminderMinute = minute ?? reminderMinute;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('reminderOn', reminderOn);
+    await prefs.setInt('reminderHour', reminderHour);
+    await prefs.setInt('reminderMinute', reminderMinute);
+    await _applyReminder();
+    return reminderOn ? reminder.requestPermission() : true;
+  }
+
+  /// On first launch, ask once for permission so the default reminder can show.
+  Future<void> askReminderPermissionOnce() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!reminderOn || (prefs.getBool('reminderAsked') ?? false)) return;
+    await prefs.setBool('reminderAsked', true);
+    await reminder.requestPermission();
   }
 
   Future<void> setReaderLight(bool value) async {
@@ -110,6 +148,12 @@ class AppState extends ChangeNotifier {
   Future<void> updateProfile({required String fullName, String? phone}) async {
     user = await api.updateMe(fullName: fullName, phone: phone);
     notifyListeners();
+  }
+
+  /// Deletes the account on the server (password required), then signs out.
+  Future<void> deleteAccount(String password) async {
+    await api.deleteAccount(password);
+    await signOut();
   }
 
   Future<void> signOut() async {

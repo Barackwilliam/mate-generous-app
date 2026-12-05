@@ -49,7 +49,7 @@ App ya Android ya maktaba ya Kikristo kwa Kiswahili (na Kiingereza), yenye ibada
 ## 📁 Muundo wa project
 ```
 backend/config/          # settings, urls
-backend/apps/accounts/   # users, login, kurejesha nenosiri
+backend/apps/accounts/   # users, login, kurejesha nenosiri, kufuta akaunti (deletion.py, ukurasa /account/delete/)
 backend/apps/catalog/    # idara, series, maudhui, home sections, import ya JSON, seed ya sampuli
 backend/apps/library/    # bookmarks, favourites, historia, streak
 backend/apps/subscriptions/ # plans, subscriptions, purchases, entitlements.py (nani anafungua nini)
@@ -60,6 +60,8 @@ mobile/lib/api/          # ApiClient (offline-first cache), models
 mobile/lib/i18n/strings.dart # maneno yote ya UI (SW + EN)
 mobile/lib/theme/palette.dart # rangi na theme
 mobile/lib/widgets/      # common, art (picha/icons), live (data inayojisasisha), shell (header + menyu)
+mobile/lib/reminder/     # daraja la ukumbusho wa usiku (MethodChannel `kesha/reminder`)
+mobile/android/.../kotlin/ # MainActivity + Reminder.kt (AlarmManager + notification, bila plugin)
 mobile/assets/           # fonts (Lora, Plus Jakarta Sans, Cinzel ya jina), images (splash_art = mchungaji + Biblia, HD)
 docs/                    # ARCHITECTURE, API, PAYMENTS, CONTENT_IMPORT, screenshots
 ```
@@ -95,6 +97,8 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 - Muonekano ni template iliyoidhinishwa (bluu-zambarau ya usiku + dhahabu, msalaba); msomaji ni cream kwa default.
 - Splash ni muundo 4 "Neno ni Taa" (mchungaji + Biblia + nyota), uliochaguliwa na mteja. Sanaa ni picha moja ya HD; maandishi na nyota yanachorwa na app ili yawe makali na yafuate SW/EN. Jina la app linaandikwa kwa Cinzel kila mahali.
 - Audio inapakiwa kwenye admin kwa widget maalum (`catalog/admin_audio.py`): ukaguzi wa aina/ukubwa, kusikiliza, na urefu unajazwa wenyewe. Hakuna package mpya.
+- Ukumbusho wa usiku umejengwa kwa Kotlin (AlarmManager isiyo-exact + notification ya mfumo) badala ya plugin, kwa sababu dependency mpya hazikuruhusiwa. Upo ON kwa default saa 21:00; ruhusa inaombwa mara moja baada ya kufungua app.
+- Kufuta akaunti hakufuti kumbukumbu za malipo (sheria ya kodi/ukaguzi): data binafsi na library zinafutwa, akaunti inazimwa, namba ya simu kwenye malipo inafichwa, na AuditLog inaandikwa.
 - Hakuna mwezi kama alama (hata spinner yenye umbo la mwezi mchanga); msalaba ndio utambulisho, kwa sababu ni app ya Kikristo.
 - Kila APK inasainiwa kwa upload key moja ya kudumu, ili kusasisha bila kufuta app.
 - Fonti ziko ndani ya app (OFL), ili zifanye kazi bila mtandao.
@@ -107,10 +111,10 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 - Tests: backend `manage.py test`, app `flutter test` (pamoja na test ya simu ndogo 360px kwa SW na EN) zipite kabla ya push.
 - Epuka: ku-commit `.env`, `key.properties`, `*.jks`; golden tests kwenye repo (zinatofautiana kati ya Linux na Mac ya Codemagic); jina "Mate Generous" kwenye UI; picha za mwezi.
 
-## ✅ Hali ilivyo sasa (toleo 0.6.0, ~50% ya Phase One kwa mteja)
+## ✅ Hali ilivyo sasa (toleo 0.7.0, ~55% ya Phase One kwa mteja)
 Imekamilika:
-- Backend: auth, kurejesha nenosiri, idara/series/maudhui, home sections, search, topics, library + streak, subscription engine, payments (sandbox), audit log, import ya JSON kwenye admin, Supabase Storage, kupakia audio kwenye admin (preview, urefu wenyewe, kichujio "Ina audio").
-- App: muonekano wa template kwenye screens zote, header + menyu ya pembeni, SW/EN, msomaji (cream/usiku, Aa), audio player ya background, offline cache, Shiriki kwa wanachama, splash ya HD "Neno ni Taa" yenye mchungaji na Zaburi 119:105, logo mpya + adaptive icon.
+- Backend: auth, kurejesha nenosiri, idara/series/maudhui, home sections, search, topics, library + streak, subscription engine, payments (sandbox), audit log, import ya JSON kwenye admin, Supabase Storage, kupakia audio kwenye admin (preview, urefu wenyewe, kichujio "Ina audio"), kufuta akaunti (API + ukurasa wa wavuti kwa Google Play).
+- App: muonekano wa template kwenye screens zote, header + menyu ya pembeni, SW/EN, msomaji (cream/usiku, Aa), audio player ya background, offline cache, Shiriki kwa wanachama, splash ya HD "Neno ni Taa" yenye mchungaji na Zaburi 119:105, logo mpya + adaptive icon, ukumbusho wa kila usiku (muda unabadilika, SW/EN), Futa akaunti kwenye Akaunti na Mipangilio.
 - Deploy: Render (auto kutoka push), Codemagic (auto kupitia webhook), signing ya kudumu.
 - Maudhui: jumbe 8 za Kesha la Usiku (25 Nov – 2 Des) zimepakiwa; sampuli zimefutwa.
 
@@ -121,15 +125,15 @@ Inaendelea:
 - App kwenye simu haijisasishi yenyewe: Codemagic inajenga APK, lakini lazima ipakuliwe na kusakinishwa kwa mkono; email ya testers kwenye `codemagic.yaml` bado ni `tester@example.com`.
 - Picha za idara zimekatwa kutoka kolaji (resolution ndogo); picha ya mchungaji ni ndogo (iliboreshwa kwa upscale), ya asili kubwa ingesaidia.
 - Jina "NA PASTOR MAKORE" kwenye splash na mwandishi "Mch. Mate Generous" kwenye maudhui bado hayajathibitishwa na mteja.
+- Ukumbusho na code ya Kotlin hujengwa kwenye Codemagic tu (hakuna Android SDK kwenye mazingira ya Claude); ukumbusho haujajaribiwa bado kwenye simu halisi.
 - Bila vigezo vya Supabase Storage kwenye Render, faili zinazopakiwa hupotea kila deploy; bila vya Brevo, email za nenosiri hazitumwi.
 - Maandiko ya Biblia kutoka ChatGPT yanaweza yasilingane na SUV; yakaguliwe kabla ya kuchapisha.
 
 ## 🎯 Hatua zinazofuata (kwa kipaumbele)
 1. Uamuzi wa malipo: Google Play Billing dhidi ya mobile money, na gateway (AzamPay/Selcom); kisha kujenga kipengele 8.
 2. Ukurasa wa Kuhusu Sisi (picha ya mchungaji + maelezo kutoka kwa mteja); uamuzi wa `applicationId` kabla ya Play Store.
-3. Ukumbusho wa kila usiku (notification) wa Kesha la Usiku.
-4. Play Console (Organization, D-U-N-S, privacy policy, data safety, kufuta akaunti ndani ya app) → Internal testing.
-5. Kuweka Supabase Storage na Brevo kwenye Render (lazima kabla ya kupakia audio); email za testers kwenye Codemagic.
-6. Kupakia maudhui (archive ya nyuma + idara zote) na audio (sauti ya mchungaji au Azure TTS).
+3. Play Console (Organization, D-U-N-S, ukurasa wa privacy policy, data safety; link ya kufuta akaunti ni `/account/delete/`) → Internal testing.
+4. Kuweka Supabase Storage na Brevo kwenye Render (lazima kabla ya kupakia audio); email za testers kwenye Codemagic.
+5. Kupakia maudhui (archive ya nyuma + idara zote) na audio (sauti ya mchungaji au Azure TTS).
 
 Ilisasishwa mwisho: 2026-12-05

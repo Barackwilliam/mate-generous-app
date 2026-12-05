@@ -2,8 +2,9 @@ from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from . import password_reset
+from . import deletion, password_reset
 from .serializers import (
+    DeleteAccountSerializer,
     ForgotPasswordSerializer,
     ResetPasswordSerializer,
     ChangePasswordSerializer,
@@ -56,6 +57,22 @@ class ChangePasswordView(APIView):
         serializer.is_valid(raise_exception=True)
         request.user.set_password(serializer.validated_data["new_password"])
         request.user.save(update_fields=["password"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class DeleteAccountView(APIView):
+    """The signed-in user deletes their own account after re-entering the password."""
+
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_scope = "auth"
+
+    def post(self, request):
+        serializer = DeleteAccountSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        try:
+            deletion.delete_account(request.user, via="app")
+        except deletion.CannotDelete as e:
+            return Response({"detail": str(e)}, status=status.HTTP_403_FORBIDDEN)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

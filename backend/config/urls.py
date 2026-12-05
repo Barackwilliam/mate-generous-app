@@ -6,6 +6,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from apps.catalog import views as catalog
+from apps.accounts.web import delete_account_page
 
 router = DefaultRouter()
 router.register("categories", catalog.CategoryViewSet, basename="category")
@@ -15,6 +16,7 @@ router.register("contents", catalog.ContentViewSet, basename="content")
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("account/delete/", delete_account_page, name="delete-account-page"),
     path("health/", lambda request: JsonResponse({"ok": True})),
     path("api/home/", catalog.HomeView.as_view(), name="home"),
     path("api/share/<slug:slug>/", catalog.ShareLandingView.as_view(), name="share"),

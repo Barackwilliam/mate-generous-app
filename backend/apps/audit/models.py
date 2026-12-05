@@ -19,6 +19,7 @@ class AuditLog(models.Model):
         TRANSACTION_MANUAL_FAIL = "transaction.manual_fail", "Transaction marked failed manually"
         USER_DEACTIVATE = "user.deactivate", "User deactivated"
         USER_ACTIVATE = "user.activate", "User activated"
+        USER_DELETE = "user.delete", "Account deleted at the user's request"
 
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,

@@ -236,6 +236,8 @@ class ApiClient {
 
   Future<AppUser> me() async => AppUser.fromJson(await _send('GET', 'auth/me/'));
 
+  Future<void> deleteAccount(String password) => _send('POST', 'auth/me/delete/', body: {'password': password});
+
   Future<AppUser> updateMe({required String fullName, String? phone}) async => AppUser.fromJson(
       await _send('PATCH', 'auth/me/', body: {'full_name': fullName, 'phone': (phone ?? '').isEmpty ? null : phone}));
 
