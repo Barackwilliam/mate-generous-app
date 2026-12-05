@@ -1,6 +1,7 @@
 from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from unfold.admin import ModelAdmin
+from unfold.decorators import display
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
 from apps.audit.models import AuditLog, record
@@ -14,7 +15,7 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
     add_form = UserCreationForm
     change_password_form = AdminPasswordChangeForm
     ordering = ("-date_joined",)
-    list_display = ("email", "full_name", "phone", "is_active", "is_staff", "date_joined")
+    list_display = ("person", "phone", "role_badge", "date_joined")
     list_filter = ("is_active", "is_staff")
     search_fields = ("email", "full_name", "phone")
     fieldsets = (
@@ -25,6 +26,16 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
     )
     add_fieldsets = ((None, {"classes": ("wide",), "fields": ("email", "full_name", "phone", "password1", "password2")}),)
     actions = ["deactivate", "activate"]
+
+    @display(description="Mtumiaji", header=True, ordering="full_name")
+    def person(self, obj):
+        return obj.full_name or "-", obj.email
+
+    @display(description="Aina", label={"admin": "info", "msomaji": "success", "amezimwa": "danger"})
+    def role_badge(self, obj):
+        if not obj.is_active:
+            return "amezimwa", "Amezimwa"
+        return ("admin", "Msimamizi") if obj.is_staff else ("msomaji", "Msomaji")
 
     @admin.action(description="Deactivate selected users (audited)")
     def deactivate(self, request, queryset):

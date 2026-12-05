@@ -15,15 +15,15 @@ from .storage import private_storage, public_storage
 
 
 class PublishStatus(models.TextChoices):
-    DRAFT = "draft", "Draft"
-    PUBLISHED = "published", "Published"
-    ARCHIVED = "archived", "Archived"
+    DRAFT = "draft", "Rasimu"
+    PUBLISHED = "published", "Imechapishwa"
+    ARCHIVED = "archived", "Imehifadhiwa kando"
 
 
 class AccessLevel(models.TextChoices):
-    FREE = "free", "Free for everyone"
-    SUBSCRIBER = "subscriber", "Any active subscription"
-    PREMIUM = "premium", "Premium subscription only"
+    FREE = "free", "Bure kwa wote"
+    SUBSCRIBER = "subscriber", "Wanachama (usajili wowote)"
+    PREMIUM = "premium", "Premium pekee"
 
 
 class SlugMixin(models.Model):
@@ -64,8 +64,9 @@ class Category(SlugMixin, models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        verbose_name = "Idara"
+        verbose_name_plural = "Idara"
         ordering = ["order", "name"]
-        verbose_name_plural = "categories"
         constraints = [
             models.UniqueConstraint(fields=["is_flagship"], condition=Q(is_flagship=True), name="one_flagship_category"),
         ]
@@ -84,6 +85,8 @@ class Author(SlugMixin, models.Model):
     photo = models.ImageField(upload_to="authors/", storage=public_storage, blank=True)
 
     class Meta:
+        verbose_name = "Mwandishi"
+        verbose_name_plural = "Waandishi"
         ordering = ["name"]
 
     def __str__(self):
@@ -97,6 +100,8 @@ class Topic(SlugMixin, models.Model):
     slug = models.SlugField(max_length=200, unique=True, blank=True)
 
     class Meta:
+        verbose_name = "Mada"
+        verbose_name_plural = "Mada"
         ordering = ["name"]
 
     def __str__(self):
@@ -129,8 +134,9 @@ class Series(SlugMixin, models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        verbose_name = "Series"
+        verbose_name_plural = "Series"
         ordering = ["order", "title"]
-        verbose_name_plural = "series"
 
     def __str__(self):
         return self.title
@@ -148,11 +154,11 @@ class ContentQuerySet(models.QuerySet):
 
 class Content(SlugMixin, models.Model):
     class Kind(models.TextChoices):
-        DEVOTIONAL = "devotional", "Devotional"
-        ARTICLE = "article", "Article / study"
-        SERMON = "sermon", "Sermon"
-        AUDIO = "audio", "Audio only"
-        BOOK_CHAPTER = "book_chapter", "Book chapter"
+        DEVOTIONAL = "devotional", "Ibada"
+        ARTICLE = "article", "Makala / somo"
+        SERMON = "sermon", "Hubiri"
+        AUDIO = "audio", "Audio pekee"
+        BOOK_CHAPTER = "book_chapter", "Sura ya kitabu"
 
     kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.DEVOTIONAL)
     title = models.CharField(max_length=200)
@@ -176,7 +182,7 @@ class Content(SlugMixin, models.Model):
     audio_url = models.URLField(blank=True, help_text="Use instead of uploading if the audio is hosted elsewhere.")
     audio_duration_seconds = models.PositiveIntegerField(null=True, blank=True)
 
-    access_level = models.CharField(max_length=12, choices=AccessLevel.choices, default=AccessLevel.FREE)
+    access_level = models.CharField("Nani anaweza kusoma", max_length=12, choices=AccessLevel.choices, default=AccessLevel.FREE)
     price = models.DecimalField(
         max_digits=10,
         decimal_places=0,
@@ -189,15 +195,17 @@ class Content(SlugMixin, models.Model):
         help_text="The only text users may share. Premium items are never shared in full.",
     )
 
-    status = models.CharField(max_length=10, choices=PublishStatus.choices, default=PublishStatus.DRAFT)
-    publish_at = models.DateTimeField(default=timezone.now, db_index=True, help_text="Set a future time to schedule.")
-    is_featured = models.BooleanField(default=False)
+    status = models.CharField("Hali", max_length=10, choices=PublishStatus.choices, default=PublishStatus.DRAFT)
+    publish_at = models.DateTimeField("Lini uonekane", default=timezone.now, db_index=True, help_text="Set a future time to schedule.")
+    is_featured = models.BooleanField("Mbele", default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     objects = ContentQuerySet.as_manager()
 
     class Meta:
+        verbose_name = "Ujumbe"
+        verbose_name_plural = "Jumbe"
         ordering = ["-publish_at"]
         indexes = [models.Index(fields=["status", "publish_at"])]
 
@@ -264,6 +272,8 @@ class HomeSection(models.Model):
     is_active = models.BooleanField(default=True)
 
     class Meta:
+        verbose_name = "Sehemu ya Home"
+        verbose_name_plural = "Mpangilio wa Home"
         ordering = ["order", "id"]
 
     def __str__(self):

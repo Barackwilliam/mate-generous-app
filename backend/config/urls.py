@@ -8,6 +8,10 @@ from rest_framework.routers import DefaultRouter
 from apps.catalog import views as catalog
 from apps.accounts.web import delete_account_page
 
+admin.site.site_header = "Kesha la Usiku"
+admin.site.site_title = "Kesha la Usiku"
+admin.site.index_title = "Dashibodi"
+
 router = DefaultRouter()
 router.register("categories", catalog.CategoryViewSet, basename="category")
 router.register("series", catalog.SeriesViewSet, basename="series")

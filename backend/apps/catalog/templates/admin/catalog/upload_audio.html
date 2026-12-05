@@ -1,0 +1,181 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Pakia audio | {{ site_title }}{% endblock %}
+{% block content %}
+<div class="ku">
+  <section class="kd-hero">
+    <div class="kd-stars" aria-hidden="true"></div>
+    <div class="kd-hero-body">
+      <div class="kd-eyebrow">Hatua 3 tu</div>
+      <h1 class="kd-title" style="font-size: clamp(24px, 4.4vw, 38px)">PAKIA AUDIO</h1>
+      <p class="kd-sub">Chagua ujumbe, chagua faili la sauti, kisha bonyeza "Pakia audio". Urefu unapimwa wenyewe, na wasikilizaji wanaipata kwenye app mara moja.</p>
+    </div>
+  </section>
+
+  {% if not storage_ready %}
+  <div class="kd-alert">
+    <span class="material-symbols-outlined">warning</span>
+    <div><b>Hifadhi ya audio (Supabase Storage) haijawekwa kwenye server.</b> Unaweza kujaribu, lakini audio itapotea server ikideploy upya. Weka vigezo vya <code>SUPABASE_S3_*</code> kwenye Render kwanza.</div>
+  </div>
+  {% endif %}
+
+  <form id="ku-form" class="ku-steps" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <section class="ku-step">
+      <div class="ku-step-h"><span class="ku-num">1</span><div><h3>Chagua ujumbe</h3><p>Andika sehemu ya kichwa kutafuta. Zenye alama <b>Haina audio</b> ndizo zinazosubiri.</p></div></div>
+      <input class="ku-search" id="ku-search" type="search" placeholder="Tafuta ujumbe…" autocomplete="off">
+      <div class="ku-list" id="ku-list" role="radiogroup" aria-label="Jumbe">
+        {% for c in contents %}
+        <label class="ku-item" data-q="{{ c.title|lower }} {{ c.category.name|lower }}">
+          <input type="radio" name="content" value="{{ c.pk }}" {% if c.pk == selected %}checked{% endif %}
+                 data-title="{{ c.title }}" data-audio="{% if c.has_audio %}1{% endif %}">
+          <span class="ku-item-main"><b>{{ c.title }}</b><small>{{ c.category.name }} · {{ c.publish_at|date:"j M Y" }} · {{ c.get_status_display }}</small></span>
+          {% if c.has_audio %}<span class="kd-pill" style="background: var(--kd-ok-bg); color: var(--kd-ok)">Ina audio</span>
+          {% else %}<span class="kd-pill" style="background: var(--kd-warn-bg); color: var(--kd-warn)">Haina audio</span>{% endif %}
+        </label>
+        {% empty %}
+        <p class="kd-empty">Hakuna ujumbe bado. <a href="{% url 'admin:catalog_content_add' %}">Ongeza ujumbe kwanza</a>.</p>
+        {% endfor %}
+      </div>
+      <div class="ku-current" id="ku-replace" hidden>
+        <b>Ujumbe huu tayari una audio.</b> Ukipakia mpya, itachukua nafasi ya iliyopo.
+      </div>
+    </section>
+
+    <section class="ku-step">
+      <div class="ku-step-h"><span class="ku-num">2</span><div><h3>Chagua faili la sauti</h3><p>MP3 au M4A, hadi {{ max_mb }} MB. Unaweza pia kuliburuta hapa.</p></div></div>
+      <label class="ku-drop" id="ku-drop">
+        <span class="material-symbols-outlined">library_music</span>
+        <b>Bonyeza kuchagua faili</b>
+        <small>au liburute na kuliachia hapa</small>
+        <input type="file" name="audio_file" id="ku-input" accept="{{ accept }}">
+      </label>
+      <div class="ku-file" id="ku-file">
+        <div class="ku-msg" id="ku-msg"></div>
+        <audio id="ku-player" controls preload="metadata"></audio>
+      </div>
+      <input type="hidden" name="duration" id="ku-duration">
+    </section>
+
+    <section class="ku-step">
+      <div class="ku-step-h"><span class="ku-num">3</span><div><h3>Pakia</h3><p>Usifunge ukurasa mpaka uone "Imepakiwa". Faili kubwa huchukua dakika chache.</p></div></div>
+      <div class="ku-progress" id="ku-progress"><i></i></div>
+      <div class="ku-msg" id="ku-status" style="margin: 8px 0"></div>
+      <div class="ku-submit">
+        <button class="kd-btn kd-btn-gold" id="ku-submit" type="submit" disabled><span class="material-symbols-outlined">cloud_upload</span>Pakia audio</button>
+        <span class="ku-msg" id="ku-ready" style="color: var(--kd-muted); font-weight: 600"></span>
+      </div>
+    </section>
+  </form>
+
+  <section class="ku-step ku-done" id="ku-done" hidden>
+    <span class="material-symbols-outlined">check_circle</span>
+    <h3 style="margin: 0; font-size: 20px; font-weight: 800">Imepakiwa!</h3>
+    <p style="margin: 0; color: var(--kd-muted)" id="ku-done-text"></p>
+    <audio id="ku-done-player" controls style="width: 100%; max-width: 520px"></audio>
+    <div class="ku-submit" style="justify-content: center">
+      <a class="kd-btn" href="{% url 'admin:catalog_content_upload_audio' %}"><span class="material-symbols-outlined">mic</span>Pakia nyingine</a>
+      <a class="kd-btn kd-btn-ghost" id="ku-open" href="#"><span class="material-symbols-outlined">edit</span>Fungua ujumbe</a>
+    </div>
+  </section>
+
+  <section class="ku-step ku-help">
+    <b>Vidokezo</b>
+    <span>• Kwa sauti ya mahubiri, MP3 ya 64–96 kbps (mono) inatosha na inapakuliwa haraka kwa wasikilizaji.</span>
+    <span>• Audio inahifadhiwa kwa siri: app inapewa link ya muda tu, na ni wenye ruhusa ya ujumbe huo pekee wanaoweza kusikiliza.</span>
+    <span>• Unaweza pia kupakia audio ndani ya ujumbe wenyewe, kwenye kichupo cha "Audio".</span>
+  </section>
+</div>
+
+<script>
+(function () {
+  var form = document.getElementById("ku-form"), list = document.getElementById("ku-list");
+  var search = document.getElementById("ku-search"), input = document.getElementById("ku-input");
+  var drop = document.getElementById("ku-drop"), fileBox = document.getElementById("ku-file");
+  var msg = document.getElementById("ku-msg"), player = document.getElementById("ku-player");
+  var duration = document.getElementById("ku-duration"), submit = document.getElementById("ku-submit");
+  var ready = document.getElementById("ku-ready"), status = document.getElementById("ku-status");
+  var bar = document.getElementById("ku-progress"), replace = document.getElementById("ku-replace");
+  var allowed = {{ exts_json|safe }}, maxBytes = {{ max_mb }} * 1048576, fileOk = false;
+  input.hasChangeListener = true; // our own drop zone: Unfold's file-name helper must skip it
+
+  function chosen() { return form.querySelector('input[name=content]:checked'); }
+  function mins(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function refresh() {
+    var c = chosen();
+    replace.hidden = !(c && c.dataset.audio);
+    submit.disabled = !(c && fileOk);
+    ready.textContent = !c ? "Chagua ujumbe (hatua 1)" : !fileOk ? "Chagua faili (hatua 2)" : "Tayari: " + c.dataset.title;
+  }
+  search.addEventListener("input", function () {
+    var q = search.value.trim().toLowerCase();
+    list.querySelectorAll(".ku-item").forEach(function (el) { el.hidden = q && el.dataset.q.indexOf(q) < 0; });
+  });
+  list.addEventListener("change", refresh);
+  var pre = chosen(); if (pre) pre.closest(".ku-item").scrollIntoView({ block: "nearest" });
+
+  function useFile(f) {
+    fileOk = false; fileBox.classList.add("is-on"); duration.value = "";
+    var name = f.name.toLowerCase(), mb = (f.size / 1048576).toFixed(1);
+    if (!allowed.some(function (e) { return name.endsWith(e); })) {
+      msg.className = "ku-msg bad"; msg.textContent = "Aina hii haikubaliki. Tumia: " + allowed.join(", "); player.hidden = true;
+    } else if (f.size > maxBytes) {
+      msg.className = "ku-msg bad"; msg.textContent = "Faili ni kubwa mno (" + mb + " MB). Kikomo ni {{ max_mb }} MB. Punguza ubora (MP3 64–96 kbps).";
+      player.hidden = true;
+    } else {
+      fileOk = true; msg.className = "ku-msg ok"; msg.textContent = f.name + " · " + mb + " MB · inapima urefu…";
+      player.hidden = false; player.src = URL.createObjectURL(f);
+      player.onloadedmetadata = function () {
+        if (isFinite(player.duration) && player.duration > 0) {
+          duration.value = Math.round(player.duration);
+          msg.textContent = f.name + " · " + mb + " MB · urefu " + mins(player.duration);
+        }
+      };
+    }
+    refresh();
+  }
+  input.addEventListener("change", function () { if (input.files[0]) useFile(input.files[0]); });
+  ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("is-over"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("is-over"); }); });
+  drop.addEventListener("drop", function (e) {
+    var f = e.dataTransfer.files[0]; if (!f) return;
+    var dt = new DataTransfer(); dt.items.add(f); input.files = dt.files; useFile(f);
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (submit.disabled) return;
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", window.location.pathname);
+    xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
+    bar.classList.add("is-on"); submit.disabled = true; status.className = "ku-msg";
+    xhr.upload.onprogress = function (ev) {
+      if (!ev.lengthComputable) return;
+      var p = Math.round(100 * ev.loaded / ev.total);
+      bar.firstElementChild.style.width = p + "%";
+      status.textContent = p < 100 ? "Inapakia… " + p + "%" : "Inahifadhi…";
+    };
+    xhr.onload = function () {
+      var r = {}; try { r = JSON.parse(xhr.responseText); } catch (err) {}
+      if (xhr.status === 200 && r.ok) {
+        form.hidden = true;
+        document.getElementById("ku-done").hidden = false;
+        document.getElementById("ku-done-text").textContent = r.message;
+        document.getElementById("ku-open").href = r.change_url;
+        if (r.audio_url) document.getElementById("ku-done-player").src = r.audio_url; else document.getElementById("ku-done-player").hidden = true;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        status.className = "ku-msg bad";
+        status.textContent = r.error || (xhr.status === 413 ? "Faili ni kubwa mno kwa server." : "Imeshindikana kupakia (" + xhr.status + "). Jaribu tena.");
+        submit.disabled = false; bar.classList.remove("is-on");
+      }
+    };
+    xhr.onerror = function () {
+      status.className = "ku-msg bad"; status.textContent = "Mtandao umekatika. Angalia intaneti kisha jaribu tena.";
+      submit.disabled = false; bar.classList.remove("is-on");
+    };
+    xhr.send(new FormData(form));
+  });
+  refresh();
+})();
+</script>
+{% endblock %}

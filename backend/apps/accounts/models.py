@@ -41,11 +41,11 @@ class UserManager(BaseUserManager):
 
 class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(unique=True)
-    phone = models.CharField(max_length=15, unique=True, null=True, blank=True)
-    full_name = models.CharField(max_length=150)
+    phone = models.CharField("Simu", max_length=15, unique=True, null=True, blank=True)
+    full_name = models.CharField("Jina kamili", max_length=150)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
-    date_joined = models.DateTimeField(default=timezone.now)
+    date_joined = models.DateTimeField("Alijiunga", default=timezone.now)
 
     objects = UserManager()
 
@@ -53,6 +53,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     REQUIRED_FIELDS = ["full_name"]
 
     class Meta:
+        verbose_name = "Mtumiaji"
+        verbose_name_plural = "Watumiaji"
         ordering = ["-date_joined"]
 
     def save(self, *args, **kwargs):

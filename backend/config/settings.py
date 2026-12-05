@@ -72,7 +72,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],  # our admin home page overrides Unfold's
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -226,11 +226,70 @@ EMAIL_BACKEND = (
 )
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Mate Generous <no-reply@example.com>")
 
+from django.templatetags.static import static  # noqa: E402
+from django.urls import reverse_lazy  # noqa: E402
+
+
+def _nav(title, icon, url, badge=None):
+    item = {"title": title, "icon": icon, "link": reverse_lazy(url)}
+    if badge:
+        item["badge"] = badge
+    return item
+
+
+# The admin dashboard: Kesha la Usiku's night violet and gold, Swahili menus,
+# and a home page with quick actions (config/dashboard.py).
 UNFOLD = {
-    "SITE_TITLE": "Mate Generous Admin",
-    "SITE_HEADER": "Mate Generous",
-    "SITE_SYMBOL": "menu_book",
+    "SITE_TITLE": "Kesha la Usiku",
+    "SITE_HEADER": "Kesha la Usiku",
+    "SITE_URL": "/admin/",
+    "SITE_ICON": lambda request: static("kesha/icon.png"),
+    "SITE_FAVICONS": [{"rel": "icon", "sizes": "32x32", "type": "image/png", "href": lambda request: static("kesha/favicon.png")}],
     "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": False,
+    "DASHBOARD_CALLBACK": "config.dashboard.dashboard_callback",
+    "LOGIN": {"image": lambda request: static("kesha/login.jpg")},
+    "STYLES": [lambda request: static("kesha/admin.css")],
+    "COLORS": {
+        "primary": {
+            "50": "245 243 255", "100": "236 233 254", "200": "221 214 254", "300": "196 181 253",
+            "400": "160 135 250", "500": "124 92 240", "600": "99 66 222", "700": "84 52 196",
+            "800": "68 42 160", "900": "50 32 120", "950": "30 20 80",
+        },
+    },
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": False,
+        "navigation": [
+            {"title": "Mwanzo", "items": [
+                _nav("Dashibodi", "space_dashboard", "admin:index"),
+            ]},
+            {"title": "Maudhui", "separator": True, "items": [
+                _nav("Jumbe zote", "article", "admin:catalog_content_changelist"),
+                _nav("Ongeza ujumbe", "add_circle", "admin:catalog_content_add"),
+                _nav("Pakia audio", "mic", "admin:catalog_content_upload_audio", "config.dashboard.badge_missing_audio"),
+                _nav("Pakia JSON", "upload_file", "admin:catalog_content_import_json"),
+                _nav("Idara", "category", "admin:catalog_category_changelist"),
+                _nav("Series", "collections_bookmark", "admin:catalog_series_changelist"),
+                _nav("Waandishi", "history_edu", "admin:catalog_author_changelist"),
+                _nav("Mada", "sell", "admin:catalog_topic_changelist"),
+                _nav("Mpangilio wa Home", "view_quilt", "admin:catalog_homesection_changelist"),
+            ]},
+            {"title": "Wasomaji na mapato", "separator": True, "items": [
+                _nav("Watumiaji", "group", "admin:accounts_user_changelist"),
+                _nav("Usajili", "workspace_premium", "admin:subscriptions_subscription_changelist"),
+                _nav("Mipango na bei", "price_change", "admin:subscriptions_plan_changelist"),
+                _nav("Ununuzi", "shopping_bag", "admin:subscriptions_purchase_changelist"),
+                _nav("Malipo", "payments", "admin:payments_transaction_changelist"),
+                _nav("Vilivyohifadhiwa", "bookmarks", "admin:library_saveditem_changelist"),
+                _nav("Maendeleo ya usomaji", "auto_stories", "admin:library_readingprogress_changelist"),
+            ]},
+            {"title": "Usalama", "separator": True, "items": [
+                _nav("Kumbukumbu (Audit)", "shield", "admin:audit_auditlog_changelist"),
+                _nav("Makundi ya ruhusa", "admin_panel_settings", "admin:auth_group_changelist"),
+            ]},
+        ],
+    },
 }
 
 LOGGING = {
@@ -239,3 +298,6 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": "INFO"},
 }
+
+# Signing in at /admin/login/ lands on the dashboard (not /accounts/profile/).
+LOGIN_REDIRECT_URL = "/admin/"

@@ -28,6 +28,8 @@ class Plan(models.Model):
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
+        verbose_name = "Mpango"
+        verbose_name_plural = "Mipango na bei"
         ordering = ["order", "duration_days"]
 
     def __str__(self):
@@ -65,6 +67,8 @@ class Subscription(models.Model):
     objects = SubscriptionQuerySet.as_manager()
 
     class Meta:
+        verbose_name = "Usajili"
+        verbose_name_plural = "Usajili"
         ordering = ["-expires_at"]
 
     def save(self, *args, **kwargs):
@@ -107,6 +111,8 @@ class Purchase(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = "Ununuzi"
+        verbose_name_plural = "Ununuzi"
         ordering = ["-created_at"]
         constraints = [
             models.CheckConstraint(

@@ -92,21 +92,69 @@ class AudioFileWidget(UnfoldAdminFileFieldWidget):
             box, current, html, max_audio_mb(), mark_safe(script))  # fixed script; values are numbers and known strings
 
 
+def audio_error(f):
+    """Why an uploaded audio file is refused, or None when it is fine."""
+    if not f.name.lower().endswith(AUDIO_EXTENSIONS):
+        return f"Aina ya faili haikubaliki. Tumia: {', '.join(AUDIO_EXTENSIONS)}."
+    if f.size > max_audio_mb() * 1024 * 1024:
+        return f"Faili ni kubwa mno ({f.size / 1048576:.1f} MB). Kikomo ni {max_audio_mb()} MB."
+    return None
+
+
+# Plain Swahili for every field, so the form explains itself.
+CONTENT_LABELS = {
+    "title": "Kichwa cha ujumbe",
+    "slug": "Kiungo (slug)",
+    "kind": "Aina",
+    "category": "Idara",
+    "series": "Series (si lazima)",
+    "order_in_series": "Nafasi ndani ya series",
+    "author": "Mwandishi / Mhubiri",
+    "topics": "Mada",
+    "cover_image": "Picha ya juu (si lazima)",
+    "scripture_reference": "Andiko (mf. Zaburi 30:5)",
+    "scripture_text": "Maneno ya andiko",
+    "summary": "Muhtasari mfupi",
+    "body": "Ujumbe wenyewe",
+    "application": "Matumizi / Tafakari",
+    "prayer": "Sala",
+    "audio_file": "Faili la audio",
+    "audio_url": "AU link ya audio iliyo mtandaoni",
+    "audio_duration_seconds": "Urefu (sekunde)",
+    "access_level": "Nani anaweza kusoma",
+    "price": "Bei ya kununua peke yake (TZS)",
+    "share_excerpt": "Kipande cha kushiriki",
+    "status": "Hali",
+    "publish_at": "Lini uonekane kwenye app",
+    "is_featured": "Weka mbele (featured)",
+}
+CONTENT_HELP = {
+    "slug": "Inajazwa yenyewe kutoka kichwa. Usiibadilishe baada ya kuchapisha.",
+    "summary": "Mistari 1-2 inayoonekana kwenye kadi ya ujumbe.",
+    "publish_at": "Weka tarehe ya baadaye ili ujumbe ujitokeze wenyewe siku hiyo.",
+    "status": "Rasimu haionekani kwenye app. Chagua 'Imechapishwa' ili ionekane (kuanzia tarehe iliyo juu).",
+    "access_level": "Bure: wote. Wanachama: wenye usajili. Premium: wenye Premium au walionunua.",
+    "audio_duration_seconds": "Unajazwa wenyewe ukichagua faili.",
+    "price": "Acha 0 kama hauuzwi peke yake.",
+    "share_excerpt": "Si lazima: maneno yanayotumwa mtu akishiriki ujumbe.",
+}
+
+
 class ContentAdminForm(forms.ModelForm):
     class Meta:
         model = Content
         fields = "__all__"
         widgets = {"audio_file": AudioFileWidget}
+        labels = CONTENT_LABELS
+        help_texts = CONTENT_HELP
 
     def clean_audio_file(self):
         f = self.cleaned_data.get("audio_file")
         if f and hasattr(f, "size") and getattr(f, "content_type", None) is not None:
             # A newly uploaded file (stored files have no content_type).
-            if not f.name.lower().endswith(AUDIO_EXTENSIONS):
-                raise forms.ValidationError(f"Aina ya faili haikubaliki. Tumia: {', '.join(AUDIO_EXTENSIONS)}.")
-            if f.size > max_audio_mb() * 1024 * 1024:
-                raise forms.ValidationError(
-                    f"Faili ni kubwa mno ({f.size / 1048576:.1f} MB). Kikomo ni {max_audio_mb()} MB.")
+            error = audio_error(f)
+            if error:
+                raise forms.ValidationError(error)
         return f
 
     def clean(self):

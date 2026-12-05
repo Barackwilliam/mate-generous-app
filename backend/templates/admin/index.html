@@ -1,0 +1,102 @@
+{% extends 'admin/base.html' %}
+{% load i18n %}
+
+{% block breadcrumbs %}{% endblock %}
+{% block title %}Dashibodi | {{ site_title }}{% endblock %}
+
+{% block content %}
+<div class="kd">
+  <section class="kd-hero">
+    <div class="kd-stars" aria-hidden="true"></div>
+    <div class="kd-hero-body">
+      <div class="kd-eyebrow">{{ kd.greeting }}{% if kd.name %}, {{ kd.name }}{% endif %}</div>
+      <h1 class="kd-title">KESHA LA USIKU</h1>
+      <p class="kd-sub">Hapa ndipo unaongeza jumbe, audio na idara. Kila unachohifadhi kinaonekana kwenye app bila toleo jipya.</p>
+      {% if kd.today %}
+      <a class="kd-today" href="{% url 'admin:catalog_content_change' kd.today.pk %}">
+        <span class="material-symbols-outlined">auto_stories</span>
+        <span><small>Ujumbe ulio hewani sasa</small><b>{{ kd.today.title }}</b></span>
+        {% if kd.today.has_audio %}<span class="kd-pill kd-pill-ok">Ina audio</span>{% else %}<span class="kd-pill kd-pill-warn">Haina audio</span>{% endif %}
+      </a>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if not kd.storage_ready %}
+  <div class="kd-alert">
+    <span class="material-symbols-outlined">warning</span>
+    <div><b>Hifadhi ya audio na picha haijawekwa.</b> Faili unazopakia sasa zitapotea server ikideploy upya. Weka vigezo vya <code>SUPABASE_S3_*</code> kwenye Render kabla ya kupakia audio halisi.</div>
+  </div>
+  {% endif %}
+
+  <h2 class="kd-h">Unataka kufanya nini?</h2>
+  <div class="kd-actions">
+    <a class="kd-action kd-action-gold" href="{% url 'admin:catalog_content_add' %}">
+      <span class="material-symbols-outlined">add_circle</span>
+      <b>Ongeza ujumbe mpya</b><small>Andika kichwa, andiko, ujumbe na sala</small>
+    </a>
+    <a class="kd-action" href="{% url 'admin:catalog_content_upload_audio' %}">
+      <span class="material-symbols-outlined">mic</span>
+      <b>Pakia audio</b><small>Chagua ujumbe, chagua faili, umemaliza</small>
+    </a>
+    <a class="kd-action" href="{% url 'admin:catalog_content_import_json' %}">
+      <span class="material-symbols-outlined">upload_file</span>
+      <b>Pakia jumbe nyingi</b><small>Faili la JSON kutoka ChatGPT</small>
+    </a>
+    <a class="kd-action" href="{% url 'admin:catalog_category_add' %}">
+      <span class="material-symbols-outlined">category</span>
+      <b>Ongeza idara</b><small>Inatokea kwenye app mara moja</small>
+    </a>
+  </div>
+
+  <div class="kd-stats">
+    {% for s in kd.stats %}
+    <div class="kd-stat">
+      <span class="material-symbols-outlined">{{ s.icon }}</span>
+      <div class="kd-stat-value">{{ s.value }}</div>
+      <div class="kd-stat-label">{{ s.label }}</div>
+      <div class="kd-stat-hint">{{ s.hint }}</div>
+    </div>
+    {% endfor %}
+    <div class="kd-stat">
+      <span class="material-symbols-outlined">graphic_eq</span>
+      <div class="kd-stat-value">{{ kd.audio.done }}<small> / {{ kd.audio.total }}</small></div>
+      <div class="kd-stat-label">Jumbe hewani zenye audio</div>
+      <div class="kd-bar"><i style="width: {{ kd.audio.percent }}%"></i></div>
+    </div>
+  </div>
+
+  <div class="kd-cols">
+    <section class="kd-card">
+      <header><span class="material-symbols-outlined">mic_off</span><h3>Zinasubiri audio</h3></header>
+      {% for c in kd.needs_audio %}
+      <div class="kd-row">
+        <div class="kd-row-main"><b>{{ c.title }}</b><small>{{ c.category.name }} · {{ c.publish_at|date:"j M Y" }}</small></div>
+        <a class="kd-btn" href="{% url 'admin:catalog_content_upload_audio' %}?content={{ c.pk }}"><span class="material-symbols-outlined">upload</span>Pakia</a>
+      </div>
+      {% empty %}
+      <p class="kd-empty">Hongera, jumbe zote zilizochapishwa zina audio.</p>
+      {% endfor %}
+    </section>
+
+    <section class="kd-card">
+      <header><span class="material-symbols-outlined">event_upcoming</span><h3>Zinazokuja</h3></header>
+      {% for c in kd.upcoming %}
+      <a class="kd-row" href="{% url 'admin:catalog_content_change' c.pk %}">
+        <div class="kd-row-main"><b>{{ c.title }}</b><small>{{ c.category.name }}</small></div>
+        <span class="kd-date">{{ c.publish_at|date:"j M" }}<small>{{ c.publish_at|date:"H:i" }}</small></span>
+      </a>
+      {% empty %}
+      <p class="kd-empty">Hakuna ujumbe uliopangwa. Weka tarehe ya baadaye kwenye "Lini uonekane" ili ujumbe ujitokeze wenyewe.</p>
+      {% endfor %}
+      <header class="kd-sub-h"><span class="material-symbols-outlined">history</span><h3>Ulizobadilisha karibuni</h3></header>
+      {% for c in kd.recent %}
+      <a class="kd-row" href="{% url 'admin:catalog_content_change' c.pk %}">
+        <div class="kd-row-main"><b>{{ c.title }}</b><small>{{ c.get_status_display }} · {{ c.updated_at|date:"j M, H:i" }}</small></div>
+        <span class="material-symbols-outlined kd-chev">chevron_right</span>
+      </a>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -46,6 +46,8 @@ class Transaction(models.Model):
     completed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
+        verbose_name = "Malipo"
+        verbose_name_plural = "Malipo"
         ordering = ["-created_at"]
         constraints = [
             models.CheckConstraint(

@@ -3,6 +3,7 @@ from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from unfold.admin import ModelAdmin
+from unfold.decorators import display
 
 from apps.audit.models import AuditLog, record
 
@@ -28,7 +29,7 @@ class SubscriptionAdmin(ModelAdmin):
     """Staff can grant or extend by hand; each change is audited. Nothing is deleted."""
 
     form = ManualGrantForm
-    list_display = ("user", "plan", "starts_at", "expires_at", "status", "source", "is_current")
+    list_display = ("user", "plan", "starts_at", "expires_at", "current_badge", "source")
     list_filter = ("status", "source", "tier", "plan")
     search_fields = ("user__email", "user__phone")
     autocomplete_fields = ("user",)
@@ -45,9 +46,11 @@ class SubscriptionAdmin(ModelAdmin):
     def get_changeform_initial_data(self, request):
         return {"starts_at": timezone.now()}
 
-    @admin.display(boolean=True)
-    def is_current(self, obj):
-        return obj.is_current
+    @display(description="Hali", label={"hai": "success", "imeisha": "warning", "imesitishwa": "danger"})
+    def current_badge(self, obj):
+        if obj.status != Subscription.Status.ACTIVE:
+            return "imesitishwa", "Imesitishwa"
+        return ("hai", "Hai") if obj.is_current else ("imeisha", "Imeisha / bado")
 
     def save_model(self, request, obj, form, change):
         if not change:

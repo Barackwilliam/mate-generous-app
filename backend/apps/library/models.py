@@ -15,6 +15,8 @@ class SavedItem(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = "Kilichohifadhiwa"
+        verbose_name_plural = "Vilivyohifadhiwa"
         ordering = ["-created_at"]
         constraints = [models.UniqueConstraint(fields=["user", "content", "kind"], name="unique_saved_item")]
 
@@ -31,8 +33,9 @@ class ReadingProgress(models.Model):
     last_opened_at = models.DateTimeField(auto_now=True, db_index=True)
 
     class Meta:
+        verbose_name = "Maendeleo ya usomaji"
+        verbose_name_plural = "Maendeleo ya usomaji"
         ordering = ["-last_opened_at"]
-        verbose_name_plural = "reading progress"
         constraints = [models.UniqueConstraint(fields=["user", "content"], name="unique_progress")]
 
 
