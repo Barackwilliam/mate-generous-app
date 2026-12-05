@@ -104,6 +104,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = "sw"
+LOCALE_PATHS = [BASE_DIR / "locale"]  # Kiswahili for admin words Django/Unfold leave in English
 TIME_ZONE = "Africa/Dar_es_Salaam"
 USE_I18N = True
 USE_TZ = True
@@ -249,7 +250,8 @@ UNFOLD = {
     "SHOW_VIEW_ON_SITE": False,
     "DASHBOARD_CALLBACK": "config.dashboard.dashboard_callback",
     "LOGIN": {"image": lambda request: static("kesha/login.jpg")},
-    "STYLES": [lambda request: static("kesha/admin.css")],
+    "STYLES": [lambda request: static("kesha/theme.css"), lambda request: static("kesha/admin.css")],
+    "SCRIPTS": [lambda request: static("kesha/admin.js")],
     "COLORS": {
         "primary": {
             "50": "245 243 255", "100": "236 233 254", "200": "221 214 254", "300": "196 181 253",

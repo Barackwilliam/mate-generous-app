@@ -97,7 +97,7 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 - Kushiriki ujumbe ni kwa wenye usajili hai tu (mrejesho wa mteja).
 - Muonekano ni template iliyoidhinishwa (bluu-zambarau ya usiku + dhahabu, msalaba); msomaji ni cream kwa default.
 - Splash ni muundo 4 "Neno ni Taa" (mchungaji + Biblia + nyota), uliochaguliwa na mteja. Sanaa ni picha moja ya HD; maandishi na nyota yanachorwa na app ili yawe makali na yafuate SW/EN. Jina la app linaandikwa kwa Cinzel kila mahali.
-- Dashibodi ya admin ni Unfold yenye muonekano wa Kesha (zambarau ya usiku + dhahabu, Cinzel), menyu na majina yote kwa Kiswahili, na inafanya kazi simu na kompyuta. Mitindo yote maalum iko `static/kesha/admin.css` (madarasa `kd-*`, `ku-*`), si Tailwind ya Unfold.
+- Dashibodi ya admin ni Unfold yenye muonekano wa Kesha: usiku (dark) kwa default, zambarau + dhahabu, Cinzel, Kiswahili kote. `static/kesha/theme.css` inazalishwa na `scripts/make_admin_theme.py` (rangi za kijivu za Unfold → zambarau; iendeshwe tena Unfold ikisasishwa); `admin.css` ina brand, login (`kl-*`), kadi za orodha kwenye simu na `kd-*`/`ku-*`; `admin.js` inaweka usiku mara ya kwanza, jina kwenye sidebar, na upau wa chini wa simu (Mwanzo · Jumbe · ➕ · Audio · Menyu). Tafsiri za maneno ya Unfold ziko `locale/sw` (`.mo` inajengwa na `scripts/compile_po.py`). Hakuna ikoni ya mwezi (swichi ya usiku inaonyesha nusu duara).
 - Audio inapakiwa hasa kupitia ukurasa wa **Pakia audio** (`/admin/catalog/content/upload-audio/`): hatua 3, kutafuta ujumbe, buruta faili, urefu unajazwa wenyewe, upau wa maendeleo (XHR). Pia ndani ya ujumbe (kichupo Audio) kwa widget ya `catalog/admin_audio.py`. Hakuna package mpya.
 - Ukumbusho wa usiku umejengwa kwa Kotlin (AlarmManager isiyo-exact + notification ya mfumo) badala ya plugin, kwa sababu dependency mpya hazikuruhusiwa. Upo ON kwa default saa 21:00; ruhusa inaombwa mara moja baada ya kufungua app.
 - Kufuta akaunti hakufuti kumbukumbu za malipo (sheria ya kodi/ukaguzi): data binafsi na library zinafutwa, akaunti inazimwa, namba ya simu kwenye malipo inafichwa, na AuditLog inaandikwa.
@@ -115,7 +115,7 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 
 ## ✅ Hali ilivyo sasa (toleo 0.7.0, ~60% ya Phase One kwa mteja)
 Imekamilika:
-- Backend: auth, kurejesha nenosiri, idara/series/maudhui, home sections, search, topics, library + streak, subscription engine, payments (sandbox), audit log, import ya JSON kwenye admin, Supabase Storage, kupakia audio kwenye admin (preview, urefu wenyewe, kichujio "Ina audio"), kufuta akaunti (API + ukurasa wa wavuti kwa Google Play), dashibodi mpya ya admin (ukurasa wa mwanzo wenye hatua za haraka na takwimu, Pakia audio ya hatua 3, fomu ya ujumbe kwa vichupo, beji za hali).
+- Backend: auth, kurejesha nenosiri, idara/series/maudhui, home sections, search, topics, library + streak, subscription engine, payments (sandbox), audit log, import ya JSON kwenye admin, Supabase Storage, kupakia audio kwenye admin (preview, urefu wenyewe, kichujio "Ina audio"), kufuta akaunti (API + ukurasa wa wavuti kwa Google Play), dashibodi ya admin ya premium (usiku + dhahabu kila ukurasa, login ya kifahari yenye picha ya mchungaji, upau wa chini kama app kwenye simu, orodha kama kadi, Pakia audio ya hatua 3, fomu kwa vichupo, Kiswahili kote).
 - App: muonekano wa template kwenye screens zote, header + menyu ya pembeni, SW/EN, msomaji (cream/usiku, Aa), audio player ya background, offline cache, Shiriki kwa wanachama, splash ya HD "Neno ni Taa" yenye mchungaji na Zaburi 119:105, logo mpya + adaptive icon, ukumbusho wa kila usiku (muda unabadilika, SW/EN), Futa akaunti kwenye Akaunti na Mipangilio.
 - Deploy: Render (auto kutoka push), Codemagic (auto kupitia webhook), signing ya kudumu.
 - Maudhui: jumbe 8 za Kesha la Usiku (25 Nov – 2 Des) zimepakiwa; sampuli zimefutwa.
@@ -129,7 +129,6 @@ Inaendelea:
 - Jina "NA PASTOR MAKORE" kwenye splash na mwandishi "Mch. Mate Generous" kwenye maudhui bado hayajathibitishwa na mteja.
 - Ukumbusho na code ya Kotlin hujengwa kwenye Codemagic tu (hakuna Android SDK kwenye mazingira ya Claude); ukumbusho haujajaribiwa bado kwenye simu halisi.
 - Bila vigezo vya Supabase Storage kwenye Render, faili zinazopakiwa hupotea kila deploy; bila vya Brevo, email za nenosiri hazitumwi.
-- Maneno machache ya ndani ya Unfold ("Type to search", "Filters", "Select action") bado ni Kiingereza.
 - Maandiko ya Biblia kutoka ChatGPT yanaweza yasilingane na SUV; yakaguliwe kabla ya kuchapisha.
 
 ## 🎯 Hatua zinazofuata (kwa kipaumbele)

@@ -25,18 +25,24 @@
 {% endblock %}
 
 {% block base %}
-    <div class="flex min-h-screen">
-        <div class="flex flex-grow items-center justify-center mx-auto px-4 relative">
-            <div class="w-full sm:w-96">
-                <h1 class="font-semibold mb-10">
-                    <span class="block text-font-important-light dark:text-font-important-dark">Karibu tena kwenye</span>
-                    <span class="block text-primary-600 text-xl dark:text-primary-500">{{ site_title }}</span>
-                </h1>
+    <div class="kl">
+        <div class="kl-art" style="background-image: url('{{ image }}')" aria-hidden="true"></div>
+        <div class="kl-stars" aria-hidden="true"></div>
+        <div class="kl-stars kl-stars-2" aria-hidden="true"></div>
+        <div class="kl-ray" aria-hidden="true"></div>
+        <div class="kl-orb kl-orb-1" aria-hidden="true"></div>
+        <div class="kl-orb kl-orb-2" aria-hidden="true"></div>
+        <main class="kl-panel">
+            <div class="kl-card">
+                <div class="kl-brand">
+                    <div class="kl-halo"><img src="{% static 'kesha/icon.png' %}" alt="" width="64" height="64"></div>
+                    <div class="kl-eyebrow">Karibu tena</div>
+                    <h1 class="kl-title">KESHA LA USIKU</h1>
+                    <p class="kl-sub">Dashibodi ya maudhui</p>
+                </div>
 
                 {% include "unfold/helpers/messages.html" %}
-
                 {% include "unfold/helpers/messages/errornote.html" with errors=form.errors %}
-
                 {% include "unfold/helpers/messages/error.html" with errors=form.non_field_errors %}
 
                 {% if user.is_authenticated %}
@@ -44,7 +50,6 @@
                         You are authenticated as {{ username }}, but are not authorized to
                         access this page. Would you like to login to a different account?
                     {% endblocktranslate %}
-
                     {% include "unfold/helpers/messages/error.html" with error=message %}
                 {% endif %}
 
@@ -52,49 +57,40 @@
 
                 <form action="{{ app_path }}" method="post" id="login-form">
                     {% csrf_token %}
-
                     {% include "unfold/helpers/field.html" with field=form.username %}
-
                     {% include "unfold/helpers/field.html" with field=form.password %}
-
-                    {% url 'admin_password_reset' as password_reset_url %}
-
                     <div class="submit-row">
-                        <button type="submit" class="bg-primary-600 border border-transparent flex flex-row font-semibold group items-center justify-center py-2 rounded-md text-sm text-white w-full">
+                        <button type="submit" class="kl-btn">
                             {% translate 'Log in' %}
-
-                            <i class="material-symbols-outlined ml-2 relative right-0 text-lg transition-all group-hover:-right-1">arrow_forward</i>
+                            <i class="material-symbols-outlined">arrow_forward</i>
                         </button>
                     </div>
-
-                    {% if password_reset_url %}
-                        <div class="password-reset-link">
-                            <a href="{{ password_reset_url }}" class="border font-medium hidden mt-4 px-3 py-2 rounded-md text-center text-sm text-gray-500 transition-all w-full hover:bg-gray-50 lg:block lg:w-auto dark:border-gray-700 dark:text-font-default-dark dark:hover:text-gray-200 dark:hover:bg-gray-900">
-                                {% translate 'Forgotten your password or username?' %}
-                            </a>
-                        </div>
-                    {% endif %}
                 </form>
 
                 {% block login_after %}{% endblock %}
+                <p class="kl-verse">“Neno lako ni taa ya miguu yangu, na mwanga wa njia yangu.” <span>Zaburi 119:105</span></p>
             </div>
-
-            <div class="absolute flex flex-row items-center justify-between left-0 m-4 right-0 top-0">
-                {% if site_url %}
-                    <a href="{{ site_url }}" class="flex font-medium items-center text-sm text-primary-600 dark:text-primary-500">
-                        <span class="material-symbols-outlined mr-2">arrow_back</span> Rudi mwanzo
-                    </a>
-                {% endif %}
-
-                {% if not theme %}
-                    {% include "unfold/helpers/theme_switch.html" %}
-                {% endif %}
-            </div>
-        </div>
-
-        {% if image %}
-            <div class="bg-cover flex-grow hidden max-w-3xl xl:max-w-4xl xl:block" style="background-image: url('{{ image }}')">
-            </div>
-        {% endif %}
+            <p class="kl-foot">Kesha la Usiku · Dashibodi salama</p>
+        </main>
     </div>
+{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var pw = document.getElementById("id_password");
+      if (!pw) return;
+      var wrap = pw.parentNode, b = document.createElement("button");
+      b.type = "button"; b.className = "kl-eye"; b.setAttribute("aria-label", "Onyesha nenosiri");
+      b.innerHTML = '<span class="material-symbols-outlined">visibility</span>';
+      b.onclick = function () {
+        var show = pw.type === "password"; pw.type = show ? "text" : "password";
+        b.firstChild.textContent = show ? "visibility_off" : "visibility";
+        b.setAttribute("aria-label", show ? "Ficha nenosiri" : "Onyesha nenosiri");
+      };
+      wrap.style.position = "relative"; wrap.appendChild(b);
+      var u = document.getElementById("id_username"); if (u && !u.value) u.focus();
+    });
+    </script>
 {% endblock %}

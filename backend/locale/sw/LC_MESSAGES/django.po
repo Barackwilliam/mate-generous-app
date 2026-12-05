@@ -1,0 +1,93 @@
+# Kiswahili for the parts of the admin (Unfold and Django) that have no translation.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: sw\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Select record"
+msgstr "Chagua"
+
+msgid "Select all rows"
+msgstr "Chagua zote"
+
+msgid "More actions"
+msgstr "Zaidi"
+
+msgid "Type to search"
+msgstr "Andika kutafuta…"
+
+msgid "Filters"
+msgstr "Chuja"
+
+msgid "Apply Filters"
+msgstr "Chuja sasa"
+
+msgid "Clear all filters"
+msgstr "Ondoa vichujio vyote"
+
+msgid "Select action"
+msgstr "Chagua kitendo"
+
+msgid "Select action to run"
+msgstr "Chagua kitendo"
+
+msgid "Run"
+msgstr "Fanya"
+
+msgid "Run the selected action"
+msgstr "Fanya kitendo ulichochagua"
+
+msgid "Hide counts"
+msgstr "Ficha idadi"
+
+msgid "Show counts"
+msgstr "Onyesha idadi"
+
+msgid "Search apps and models..."
+msgstr "Tafuta kwenye dashibodi…"
+
+msgid "Filter navigation items"
+msgstr "Tafuta kwenye menyu…"
+
+msgid "Choose file to upload"
+msgstr "Chagua faili"
+
+msgid "Welcome back to"
+msgstr "Karibu tena kwenye"
+
+msgid "Return to site"
+msgstr "Rudi mwanzo"
+
+msgid "Light"
+msgstr "Mwanga"
+
+msgid "Dark"
+msgstr "Usiku"
+
+msgid "System"
+msgstr "Kama simu"
+
+msgid "Menu"
+msgstr "Menyu"
+
+msgid "All applications"
+msgstr "Sehemu zote"
+
+msgid "Record picture"
+msgstr "Picha"
+
+msgid "Image preview"
+msgstr "Hakiki picha"
+
+msgid "Clear selection"
+msgstr "Ondoa uchaguzi"
+
+msgid "General"
+msgstr "Jumla"
+
+msgid "Select %s to change"
+msgstr "%s"
+
+msgid "Select %s"
+msgstr "%s"
