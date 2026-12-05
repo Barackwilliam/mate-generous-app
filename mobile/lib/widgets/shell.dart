@@ -48,7 +48,7 @@ class AppTopBar extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: AppTheme.serif, fontSize: 21, fontWeight: FontWeight.w600, letterSpacing: 1.2, color: Colors.white),
+                style: const TextStyle(fontFamily: 'Cinzel', fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: Colors.white),
               ),
             ),
           ),
@@ -92,11 +92,11 @@ class AppDrawer extends StatelessWidget {
       child: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 20), children: [
           Row(children: [
-            ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.asset(Img.logo, width: 56, height: 56)),
+            Image.asset(Img.logoIcon, width: 58, height: 58, filterQuality: FilterQuality.high),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s.appTitle, style: TextStyle(fontFamily: AppTheme.serif, fontSize: 18, fontWeight: FontWeight.w600, color: p.accentText, letterSpacing: 0.8)),
+                Text(s.appTitle, style: TextStyle(fontFamily: 'Cinzel', fontSize: 17, fontWeight: FontWeight.w700, color: p.accentText, letterSpacing: 0.8)),
                 Text(app.user?.fullName ?? s.guest, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.muted, fontWeight: FontWeight.w600)),
               ]),
             ),

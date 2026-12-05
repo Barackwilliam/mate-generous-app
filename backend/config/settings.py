@@ -119,6 +119,7 @@ SUPABASE_S3_ENDPOINT = os.environ.get("SUPABASE_S3_ENDPOINT", "")  # https://<re
 SUPABASE_PUBLIC_BUCKET = os.environ.get("SUPABASE_PUBLIC_BUCKET", "media-public")
 SUPABASE_PRIVATE_BUCKET = os.environ.get("SUPABASE_PRIVATE_BUCKET", "media-private")
 SIGNED_URL_SECONDS = int(os.environ.get("SIGNED_URL_SECONDS", "3600"))
+AUDIO_MAX_MB = int(os.environ.get("AUDIO_MAX_MB", "80"))  # largest audio file the admin may upload
 
 if SUPABASE_S3_ENDPOINT:
     _s3 = {

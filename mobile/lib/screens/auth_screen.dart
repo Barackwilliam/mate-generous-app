@@ -283,13 +283,13 @@ class AuthFrame extends StatelessWidget {
                 right: 0,
                 bottom: 14,
                 child: Column(children: [
-                  ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset(Img.logo, width: 72, height: 72)),
+                  Image.asset(Img.logoIcon, width: 84, height: 84, filterQuality: FilterQuality.high),
                   const SizedBox(height: 8),
                   ShaderMask(
                     shaderCallback: (r) => const LinearGradient(colors: [Color(0xFFFFE08A), Color(0xFFF5A623)]).createShader(r),
                     child: const Text('KESHA LA USIKU',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontFamily: AppTheme.serif, fontSize: 28, fontWeight: FontWeight.w600, letterSpacing: 1.5, color: Colors.white,
+                        style: TextStyle(fontFamily: 'Cinzel', fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: 1.5, color: Colors.white,
                             shadows: [Shadow(color: Colors.black54, blurRadius: 8)])),
                   ),
                 ]),

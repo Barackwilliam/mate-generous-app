@@ -6,6 +6,7 @@ from unfold.admin import ModelAdmin, TabularInline
 from unfold.contrib.forms.widgets import WysiwygWidget
 
 from . import importer
+from .admin_audio import ContentAdminForm, audio_fieldset_description
 from .models import Author, Category, Content, HomeSection, PublishStatus, Series, Topic
 
 
@@ -21,6 +22,22 @@ class StatusActionsMixin:
     def archive(self, request, queryset):
         n = queryset.update(status=PublishStatus.ARCHIVED)
         self.message_user(request, f"{n} archived.", messages.SUCCESS)
+
+
+class HasAudioFilter(admin.SimpleListFilter):
+    title = "audio"
+    parameter_name = "audio"
+
+    def lookups(self, request, model_admin):
+        return (("yes", "Ina audio"), ("no", "Haina audio"))
+
+    def queryset(self, request, queryset):
+        empty = models.Q(audio_file="") & models.Q(audio_url="")
+        if self.value() == "yes":
+            return queryset.exclude(empty)
+        if self.value() == "no":
+            return queryset.filter(empty)
+        return queryset
 
 
 @admin.register(Category)
@@ -56,8 +73,9 @@ class TopicAdmin(ModelAdmin):
 
 @admin.register(Content)
 class ContentAdmin(StatusActionsMixin, ModelAdmin):
-    list_display = ("title", "category", "series", "kind", "access_level", "status", "publish_at", "is_featured")
-    list_filter = ("status", "category", "kind", "access_level", "is_featured")
+    form = ContentAdminForm
+    list_display = ("title", "category", "series", "kind", "access_level", "status", "publish_at", "is_featured", "audio")
+    list_filter = ("status", "category", "kind", "access_level", "is_featured", HasAudioFilter)
     search_fields = ("title", "scripture_reference", "body")
     date_hierarchy = "publish_at"
     prepopulated_fields = {"slug": ("title",)}
@@ -92,10 +110,18 @@ class ContentAdmin(StatusActionsMixin, ModelAdmin):
         (None, {"fields": ("title", "slug", "kind", "category", "series", "order_in_series", "author", "topics", "cover_image")}),
         ("Scripture", {"fields": ("scripture_reference", "scripture_text")}),
         ("Message", {"fields": ("summary", "body", "application", "prayer")}),
-        ("Audio", {"fields": ("audio_file", "audio_url", "audio_duration_seconds")}),
+        ("Audio", {"fields": ("audio_file", "audio_url", "audio_duration_seconds")}),  # description set per request
         ("Access & sharing", {"fields": ("access_level", "price", "share_excerpt")}),
         ("Publishing", {"fields": ("status", "publish_at", "is_featured")}),
     )
+
+    def get_fieldsets(self, request, obj=None):
+        return [(name, {**opts, "description": audio_fieldset_description()} if name == "Audio" else opts)
+                for name, opts in super().get_fieldsets(request, obj)]
+
+    @admin.display(boolean=True, description="Audio")
+    def audio(self, obj):
+        return obj.has_audio
 
     def formfield_for_dbfield(self, db_field, request, **kwargs):
         # Plain text boxes for short fields; rich text only where formatting matters.

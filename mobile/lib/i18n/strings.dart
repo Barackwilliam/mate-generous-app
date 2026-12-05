@@ -184,6 +184,9 @@ class S {
   String get pleaseWait => _('Tafadhali subiri kidogo.', 'Please wait a moment.');
   String get backHome => _('Rudi Nyumbani', 'Back home');
   String get tagline => _('Kua katika Imani,\nIshi kwa Kusudi.', 'Grow in Faith,\nLive in Purpose.');
+  String get splashVerse => _('“Neno lako ni taa ya miguu yangu,\nNa mwanga wa njia yangu.”', '“Thy word is a lamp unto my feet,\nand a light unto my path.”');
+  String get splashVerseRef => _('ZABURI 119:105', 'PSALM 119:105');
+  String get byPastor => _('NA PASTOR MAKORE', 'WITH PASTOR MAKORE');
   String get libraryLine => _('Maktaba ya Kikristo ya Kidijitali', 'Christian Digital Library');
   String get exploreMore => _('Gundua Zaidi', 'Explore more');
   String get otherResults => _('Matokeo mengine', 'Other results');
