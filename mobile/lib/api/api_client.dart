@@ -270,8 +270,9 @@ class ApiClient {
   /// A playable link for the audio; for uploaded files it is signed and expires.
   Future<String> audioUrl(String slug) async => (await _send('GET', 'contents/$slug/audio/'))['url'] as String;
 
-  Future<List<Plan>> plans() async =>
-      ((await _get('subscriptions/plans/')) as List).map((e) => Plan.fromJson(e)).toList();
+  /// The privacy policy (HTML) in the app's language, cached for offline reading.
+  Future<Map<String, dynamic>> privacy(String lang) async =>
+      Map<String, dynamic>.from(await _get('auth/privacy/', query: {'lang': lang}));
 
   Future<Access> access() async => Access.fromJson(await _get('subscriptions/me/'));
 

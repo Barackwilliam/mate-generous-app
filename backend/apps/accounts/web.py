@@ -8,7 +8,7 @@ from django.core.cache import cache
 from django.shortcuts import render
 from django.views.decorators.csrf import csrf_protect
 
-from . import deletion
+from . import deletion, legal
 from .serializers import LoginSerializer
 
 ATTEMPTS_PER_HOUR = 10
@@ -39,3 +39,8 @@ def delete_account_page(request):
                 except deletion.CannotDelete as e:
                     state["error"] = str(e)
     return render(request, "accounts/delete_account.html", state)
+
+
+def privacy_page(request):
+    lang = "en" if request.GET.get("lang") == "en" else "sw"
+    return render(request, "accounts/privacy.html", {"lang": lang, "body": legal.privacy_html(lang), "updated": legal.UPDATED})

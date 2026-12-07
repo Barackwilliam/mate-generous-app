@@ -1,3 +1,4 @@
+from django.conf import settings
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -104,3 +105,17 @@ class ResetPasswordView(APIView):
         except password_reset.ResetError as e:
             return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         return Response({"user": UserSerializer(user).data, "tokens": tokens_for(user)})
+
+
+class PrivacyView(APIView):
+    """The privacy policy as HTML, for the app's own Privacy screen."""
+
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        from . import legal
+
+        lang = "en" if request.query_params.get("lang") == "en" else "sw"
+        return Response({"lang": lang, "updated": legal.UPDATED, "html": legal.privacy_html(lang),
+                         "url": settings.PUBLIC_BASE_URL.rstrip("/") + "/faragha/"})

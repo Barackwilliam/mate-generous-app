@@ -12,7 +12,7 @@ import '../widgets/art.dart';
 import '../widgets/common.dart';
 import 'auth_screen.dart';
 import 'listen_screen.dart';
-import 'plans_screen.dart';
+import 'membership_screen.dart';
 
 /// The devotional reader. It has its own look (cream paper by default, as in
 /// the design; night on request) independent of the rest of the app.
@@ -156,7 +156,7 @@ class _ReaderState extends State<_Reader> {
               trailing: const Icon(Icons.arrow_forward_rounded),
               onPressed: () {
                 Navigator.pop(sheet);
-                push(context, signedIn ? const PlansScreen() : const AuthScreen());
+                push(context, signedIn ? const MembershipScreen() : const AuthScreen());
               },
             ),
           ),
@@ -422,7 +422,7 @@ class _Locked extends StatelessWidget {
           PrimaryButton(
             label: signedIn ? s.joinNowArrow : s.signInOrUp,
             trailing: const Icon(Icons.arrow_forward_rounded),
-            onPressed: () => push(context, signedIn ? const PlansScreen() : const AuthScreen()),
+            onPressed: () => push(context, signedIn ? const MembershipScreen() : const AuthScreen()),
           ),
         ]),
       ),

@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme/palette.dart';
 import '../widgets/art.dart';
 import '../widgets/common.dart';
+import 'privacy_screen.dart';
 
 /// Sign in and registration, as in the template.
 class AuthScreen extends StatefulWidget {
@@ -99,6 +100,20 @@ class _AuthScreenState extends State<AuthScreen> {
           if (_error != null) ...[
             const SizedBox(height: 12),
             Text(_error!, style: const TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700)),
+          ],
+          if (_register) ...[
+            const SizedBox(height: 10),
+            Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text('${s.agreePrivacy} ', style: const TextStyle(fontSize: 12.5, color: Color(0xFFD5DAF5))),
+              InkWell(
+                onTap: () => push(context, const PrivacyScreen()),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(s.privacyPolicy,
+                      style: const TextStyle(fontSize: 12.5, color: Palette.gold, fontWeight: FontWeight.w800, decoration: TextDecoration.underline, decorationColor: Palette.gold)),
+                ),
+              ),
+            ]),
           ],
           const SizedBox(height: 18),
           PrimaryButton(label: _register ? s.register : s.continueBtn, busy: _busy, onPressed: _submit),

@@ -95,9 +95,9 @@ class S {
   String get readMoreOn => _('Soma zaidi kwenye Kesha la Usiku', 'Read more on Kesha la Usiku');
   String get membersOnly => _('Ujumbe huu ni kwa wanachama.', 'This message is for members.');
   String get premiumOnly => _('Ujumbe huu ni kwa wanachama wa Premium.', 'This message is for Premium members.');
-  String get joinToRead => _('Jiunge ili kusoma ujumbe kamili, sala na kusikiliza sauti.',
-      'Join to read the full message and prayer, and to listen.');
-  String get joinNow => _('Jiunge sasa', 'Join now');
+  String get joinToRead => _('Wanachama wanasoma ujumbe kamili, sala na kusikiliza sauti. Ingia kwa akaunti yako ya uanachama.',
+      'Members read the full message and prayer, and can listen. Sign in with your member account.');
+  String get joinNow => _('Angalia', 'View');
   String get signInOrUp => _('Ingia au jisajili', 'Sign in or register');
 
   // Listen
@@ -135,13 +135,7 @@ class S {
   String get plansIntro => _('Fungua ibada zote, sauti, series na maktaba nzima. Usajili ukiisha, vitabu ulivyonunua vinabaki vyako.',
       'Unlock every devotional, audio, series and the whole library. If your plan ends, the books you bought stay yours.');
   String days(int d) => _('Siku $d', '$d days');
-  String get priceSoon => _('Bei inakuja', 'Price soon');
   String get payWith => _('LIPA KWA', 'PAY WITH');
-  String get paymentsSoon => _('Malipo yanakuja hivi karibuni', 'Payments are coming soon');
-  String get paymentsSoonNote => _('Mpango wako utaanza mara malipo ya M-Pesa, Airtel Money na Mixx yatakapofunguliwa.',
-      'Your plan will start once M-Pesa, Airtel Money and Mixx payments open.');
-  String get noPlans => _('Mipango itaonekana hapa hivi karibuni.', 'Plans will appear here soon.');
-  String get premiumPlus => _('+ Mahubiri', '+ Sermons');
 
   // Account
   String get account => _('Akaunti', 'Account');
@@ -150,7 +144,7 @@ class S {
   String get phoneOptional => _('Namba ya simu (hiari)', 'Phone number (optional)');
   String get save => _('Hifadhi', 'Save');
   String get freePlan => _('Mpango wa bure', 'Free plan');
-  String get freePlanSub => _('Jiunge ili kufungua jumbe zote', 'Join to unlock every message');
+  String get freePlanSub => _('Jumbe za bure ziko wazi kwako', 'Free messages are open to you');
   String planUntil(String date) => _('Inaisha $date', 'Ends $date');
   String get active => _('Hai', 'Active');
   String get manage => _('Simamia', 'Manage');
@@ -238,15 +232,24 @@ class S {
   String get seeAllArrow => _('Ona Zote', 'See all');
   String get settings => _('Mipangilio', 'Settings');
   String get upNextShort => _('Ijayo', 'Up next');
-  String get joinTitle => _('Jiunge na Kesha la Usiku', 'Join Kesha la Usiku');
-  String get joinSub => _('Upate zaidi ya maudhui', 'Get more content');
-  String get perkSermons => _('Mahubiri na Sermons', 'Sermons and preaching resources');
-  String get perkCourses => _('Kozi za Kikristo', 'Christian courses');
-  String get perkPremium => _('Maudhui ya Premium', 'Premium content');
-  String get freePreview => _('Bure', 'Free');
-  String get preview => _('(Onjo)', '(Preview)');
-  String get bestValue => _('BEST VALUE', 'BEST VALUE');
-  String get joinNowArrow => _('Jiunge Sasa', 'Join now');
+  String get perkPremium => _('Maktaba ya mahubiri (Premium)', 'The sermon library (Premium)');
+  String get perkAllMessages => _('Jumbe zote za Kesha la Usiku, za leo na za nyuma', 'Every Kesha la Usiku message, today\'s and past ones');
+  String get perkAudio => _('Kusikiliza jumbe kwa sauti', 'Listen to messages as audio');
+  String get perkShare => _('Kushiriki jumbe na marafiki', 'Share messages with friends');
+  String get membershipTitle => _('Uanachama wa Kesha la Usiku', 'Kesha la Usiku membership');
+  String get membershipSub => _('Wanachama wanafungua:', 'Members can open:');
+  String get membershipSignInTitle => _('Tayari ni mwanachama?', 'Already a member?');
+  String get membershipSignInBody => _('Ingia kwa akaunti yako ili kufungua jumbe zote kwenye simu hii.',
+      'Sign in with your account to open every message on this phone.');
+  String get membershipNone => _('Huna uanachama hai kwa sasa', 'No active membership right now');
+  String get membershipNoneBody => _('Jumbe za bure ziko wazi kwako. Uanachama ukiwashwa kwenye akaunti hii, jumbe zote zitafunguka hapa zenyewe.',
+      'Free messages are open to you. When a membership is active on this account, every message opens here automatically.');
+  String get membershipActive => _('Uanachama wako uko hai.', 'Your membership is active.');
+  String get checkAgain => _('Angalia tena', 'Check again');
+  String get privacyPolicy => _('Sera ya Faragha', 'Privacy policy');
+  String get agreePrivacy => _('Kwa kujisajili, unakubali', 'By registering, you agree to the');
+  String get linkCopied => _('Kiungo kimenakiliwa', 'Link copied');
+  String get joinNowArrow => _('Uanachama wangu', 'My membership');
   String get continueBtn => _('Endelea', 'Continue');
   String get signInToContinue => _('Ingia ili kuendelea', 'Sign in to continue');
   String get welcomeBang => _('Karibu tena!', 'Welcome back!');
@@ -269,13 +272,13 @@ class S {
   String get appTitle => 'KESHA LA USIKU';
   String get menu => _('Menyu', 'Menu');
   String get accountSettings => _('Akaunti na Mipangilio', 'Account & Settings');
-  String get joinPremium => _('Jiunge (Premium)', 'Join (Premium)');
+  String get joinPremium => _('Uanachama', 'Membership');
   String get guest => _('Mgeni', 'Guest');
   String get shareLockedTitle => _('Kushiriki ni huduma ya wanachama', 'Sharing is for members');
-  String get shareLockedBody => _('Jiunge na mpango wowote ili kushiriki jumbe na marafiki kupitia WhatsApp, Facebook na mitandao mingine.',
-      'Join any plan to share messages with friends on WhatsApp, Facebook and other apps.');
-  String get shareSignIn => _('Ingia, kisha jiunge na mpango ili kushiriki jumbe na marafiki zako.',
-      'Sign in, then join a plan to share messages with your friends.');
+  String get shareLockedBody => _('Wanachama wanaweza kushiriki jumbe na marafiki kupitia WhatsApp, Facebook na mitandao mingine.',
+      'Members can share messages with friends on WhatsApp, Facebook and other apps.');
+  String get shareSignIn => _('Ingia kwa akaunti yako ya uanachama ili kushiriki jumbe na marafiki zako.',
+      'Sign in with your member account to share messages with your friends.');
 
   // Errors
   String get retry => _('Jaribu tena', 'Try again');

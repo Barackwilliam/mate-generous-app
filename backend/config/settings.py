@@ -231,7 +231,12 @@ EMAIL_TIMEOUT = 15
 EMAIL_BACKEND = (
     "django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST else "django.core.mail.backends.console.EmailBackend"
 )
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Mate Generous <no-reply@example.com>")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Kesha la Usiku <no-reply@example.com>")
+# Shown in the privacy policy (/faragha/). The contact address is required by Google Play.
+LEGAL_OWNER_NAME = os.environ.get("LEGAL_OWNER_NAME", "Kesha la Usiku")
+LEGAL_CONTACT_EMAIL = os.environ.get("LEGAL_CONTACT_EMAIL", "")
+REVIEWER_EMAIL = os.environ.get("REVIEWER_EMAIL", "")
+REVIEWER_PASSWORD = os.environ.get("REVIEWER_PASSWORD", "")
 
 from django.templatetags.static import static  # noqa: E402
 from django.urls import reverse_lazy  # noqa: E402

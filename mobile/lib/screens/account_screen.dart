@@ -9,7 +9,8 @@ import '../widgets/art.dart';
 import '../widgets/common.dart';
 import '../widgets/live.dart';
 import 'auth_screen.dart';
-import 'plans_screen.dart';
+import 'membership_screen.dart';
+import 'privacy_screen.dart';
 import 'reader_screen.dart' show Segmented, ThemeSwitch;
 
 /// Profile, plan status, language, appearance, text size and sign out.
@@ -218,7 +219,7 @@ class AccountScreen extends StatelessWidget {
                         ]),
                       ),
                       TextButton(
-                        onPressed: () => push(context, const PlansScreen()),
+                        onPressed: () => push(context, const MembershipScreen()),
                         style: TextButton.styleFrom(foregroundColor: Palette.gold, minimumSize: const Size(44, 44)),
                         child: Text(paid ? s.manage : s.joinNow, style: const TextStyle(fontWeight: FontWeight.w800)),
                       ),
@@ -280,7 +281,16 @@ class AccountScreen extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(height: 18),
+            const SizedBox(height: 10),
+            Center(
+              child: TextButton.icon(
+                onPressed: () => push(context, const PrivacyScreen()),
+                style: TextButton.styleFrom(foregroundColor: p.muted, minimumSize: const Size(44, 44)),
+                icon: const Icon(Icons.privacy_tip_outlined, size: 18),
+                label: Text(s.privacyPolicy, style: const TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ),
+            const SizedBox(height: 8),
             Text(s.openSourceFonts, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: p.faint)),
           ]),
         ),

@@ -327,22 +327,6 @@ class LibraryData {
   }
 }
 
-class Plan {
-  Plan({required this.id, required this.name, required this.tier, required this.days, required this.price});
-  final int id;
-  final String name;
-  final String tier;
-  final int days;
-  final num price;
-
-  factory Plan.fromJson(Map<String, dynamic> j) => Plan(
-        id: j['id'],
-        name: j['name'] ?? '',
-        tier: j['tier'] ?? 'standard',
-        days: j['duration_days'] ?? 0,
-        price: num.tryParse(j['price'].toString()) ?? 0,
-      );
-}
 
 class Access {
   Access({this.tier, this.expiresAt, this.planName});

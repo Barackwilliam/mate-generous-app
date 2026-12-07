@@ -11,7 +11,8 @@ import 'package:mate_generous/main.dart';
 import 'package:mate_generous/reminder/reminder.dart';
 import 'package:mate_generous/screens/account_screen.dart';
 import 'package:mate_generous/screens/auth_screen.dart';
-import 'package:mate_generous/screens/plans_screen.dart';
+import 'package:mate_generous/screens/membership_screen.dart';
+import 'package:mate_generous/screens/privacy_screen.dart';
 import 'package:mate_generous/screens/reader_screen.dart';
 import 'package:mate_generous/state/app_state.dart';
 import 'package:mate_generous/theme/palette.dart';
@@ -67,6 +68,8 @@ final routes = <String, Object>{
   ],
   '/api/contents/leo/': detail('leo', 'Kilio Hudumu Usiku Mmoja'),
   '/api/contents/funge/': detail('funge', 'Nuru Gizani', access: 'premium', locked: true),
+  '/api/auth/privacy/': {'lang': 'sw', 'updated': '2026-12-07', 'url': 'https://api.test/faragha/',
+      'html': '<p>Sera hii inaeleza...</p><h2>Tunachokusanya</h2><ul><li>Akaunti</li></ul>'},
   '/api/subscriptions/plans/': [
     {'id': 1, 'name': 'Mwezi 1', 'tier': 'standard', 'duration_days': 30, 'price': '5000'},
     {'id': 2, 'name': 'Mwaka 1', 'tier': 'standard', 'duration_days': 365, 'price': '0'},
@@ -212,18 +215,26 @@ void main() {
     expect(find.text('Ingia au jisajili'), findsOneWidget);
   });
 
-  testWidgets('plans show prices, "price soon" for unpriced plans, and no payment yet', (tester) async {
+  testWidgets('membership screen: no prices, no payment, no way out of the app (Google Play rules)', (tester) async {
     tallPhone(tester);
     final state = await appState();
-    await tester.pumpWidget(page(state, const PlansScreen()));
+    await tester.pumpWidget(page(state, const MembershipScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('Tsh 5,000'), findsOneWidget);
-    expect(find.text('Bei inakuja'), findsOneWidget);
-    expect(find.text('BEST VALUE'), findsOneWidget);
-    expect(find.text('Tsh 0'), findsOneWidget);
-    await tester.tap(find.text('Jiunge Sasa'));
+    expect(find.text('Uanachama wa Kesha la Usiku'), findsOneWidget);
+    expect(find.text('Tayari ni mwanachama?'), findsOneWidget);
+    for (final banned in ['Tsh', 'TSh', 'M-Pesa', 'Airtel', 'Mixx', 'Lipia', 'lipia', 'Jiunge', 'Bei', 'http']) {
+      expect(find.textContaining(banned), findsNothing, reason: banned);
+    }
+    expect(sent.where((r) => r.url.path == '/api/subscriptions/plans/'), isEmpty);
+  });
+
+  testWidgets('privacy policy opens in the app', (tester) async {
+    tallPhone(tester);
+    final state = await appState();
+    await tester.pumpWidget(page(state, const PrivacyScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('Malipo yanakuja hivi karibuni'), findsOneWidget);
+    expect(find.text('Sera ya Faragha'), findsOneWidget);
+    expect(find.textContaining('Tunachokusanya', findRichText: true), findsOneWidget);
   });
 
   testWidgets('light theme renders the reader on cream paper', (tester) async {
@@ -249,7 +260,8 @@ void main() {
       for (final screen in <Widget>[
         const ReaderScreen(slug: 'leo'),
         const ReaderScreen(slug: 'funge'),
-        const PlansScreen(),
+        const MembershipScreen(),
+        const PrivacyScreen(),
         const AuthScreen(),
         const AccountScreen(),
       ]) {
@@ -279,7 +291,7 @@ void main() {
     await tester.tap(find.byTooltip('Menyu'));
     await tester.pumpAndSettle();
     expect(find.byType(Drawer), findsOneWidget);
-    expect(find.text('Jiunge (Premium)'), findsOneWidget);
+    expect(find.text('Uanachama'), findsOneWidget);
     expect(find.text('Akaunti na Mipangilio'), findsOneWidget);
     expect(find.text('Lugha'), findsOneWidget);
     await tester.tap(find.text('Makundi').last);
@@ -299,7 +311,7 @@ void main() {
     expect(find.text('Ingia au jisajili'), findsOneWidget);
   });
 
-  testWidgets('sharing is for members: a signed-in free user is asked to join', (tester) async {
+  testWidgets('sharing is for members: a signed-in free user sees their membership, not a price', (tester) async {
     tallPhone(tester);
     routes['/api/auth/me/'] = {'email': 'neema@example.com', 'full_name': 'Neema Joseph'};
     routes['/api/subscriptions/me/'] = {'tier': null, 'expires_at': null, 'history': []};
@@ -311,7 +323,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Shiriki'));
     await tester.pumpAndSettle();
-    expect(find.text('Jiunge Sasa'), findsOneWidget);
+    expect(find.text('Uanachama wangu'), findsOneWidget);
+    expect(find.textContaining('Jiunge'), findsNothing);
   });
 
   test('a member is recognised from the subscription engine', () async {

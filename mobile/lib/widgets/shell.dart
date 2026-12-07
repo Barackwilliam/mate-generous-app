@@ -3,7 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../screens/account_screen.dart';
 import '../screens/auth_screen.dart';
-import '../screens/plans_screen.dart';
+import '../screens/membership_screen.dart';
+import '../screens/privacy_screen.dart';
 import '../screens/search_screen.dart';
 import '../state/app_state.dart';
 import '../theme/palette.dart';
@@ -108,9 +109,10 @@ class AppDrawer extends StatelessWidget {
           item(Icons.headphones_rounded, s.listen, () => onTab(2), selected: currentTab == 2),
           item(Icons.menu_book_rounded, s.library, () => onTab(3), selected: currentTab == 3),
           Divider(color: p.border),
-          item(Icons.workspace_premium_rounded, s.joinPremium, () => go(const PlansScreen()),
+          item(Icons.workspace_premium_rounded, s.joinPremium, () => go(const MembershipScreen()),
               trailing: app.isMember ? Icon(Icons.check_circle_rounded, color: p.accentText) : null),
           item(Icons.settings_rounded, s.accountSettings, () => go(const AccountScreen())),
+          item(Icons.privacy_tip_outlined, s.privacyPolicy, () => go(const PrivacyScreen())),
           if (!app.isSignedIn) item(Icons.login_rounded, s.signInOrUp, () => go(const AuthScreen())),
           Divider(color: p.border),
           Padding(

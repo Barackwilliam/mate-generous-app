@@ -56,6 +56,12 @@ workflows:
           flutter build apk --release \
             --build-number=$BUILD_NUMBER \
             --dart-define=API_BASE_URL=$API_BASE_URL
+      - name: Build App Bundle (AAB) for Google Play
+        working_directory: mobile
+        script: |
+          flutter build appbundle --release \
+            --build-number=$BUILD_NUMBER \
+            --dart-define=API_BASE_URL=$API_BASE_URL
       - name: Check the APK is signed with the app's permanent key
         script: |
           EXPECTED="5E:64:B7:6F:82:C7:87:0E:87:09:63:B7:8A:50:41:FB:5B:FB:54:89:2E:BE:76:6D:E8:44:78:B5:9E:86:54:7E"
@@ -66,6 +72,7 @@ workflows:
           [ "$ACTUAL" = "$EXPECTED" ] || { echo "APK is not signed with the permanent key." >&2; exit 1; }
     artifacts:
       - mobile/build/app/outputs/flutter-apk/*.apk
+      - mobile/build/app/outputs/bundle/release/*.aab  # upload this one to Play Console
     publishing:
       email:
         recipients:
