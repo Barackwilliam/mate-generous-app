@@ -203,6 +203,12 @@ SHARE_BASE_URL = os.environ.get("SHARE_BASE_URL", "https://example.com")
 # the real provider is plugged in once it is chosen (see docs/PAYMENTS.md).
 PAYMENT_GATEWAY = os.environ.get("PAYMENT_GATEWAY", "sandbox")
 PAYMENT_CALLBACK_SECRET = os.environ.get("PAYMENT_CALLBACK_SECRET", "")
+# Pesapal (the web payment page at /lipia/). Keys come from the merchant's Pesapal dashboard.
+PESAPAL_ENV = os.environ.get("PESAPAL_ENV", "sandbox")  # "sandbox" or "live"
+PESAPAL_CONSUMER_KEY = os.environ.get("PESAPAL_CONSUMER_KEY", "")
+PESAPAL_CONSUMER_SECRET = os.environ.get("PESAPAL_CONSUMER_SECRET", "")
+PESAPAL_IPN_ID = os.environ.get("PESAPAL_IPN_ID", "")  # optional: registered automatically when empty
+PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://mate-generous-api.onrender.com")
 if PAYMENT_GATEWAY == "sandbox" and not DEBUG and not env_bool("ALLOW_SANDBOX_PAYMENTS"):
     raise RuntimeError("The sandbox payment gateway must not run in production.")
 

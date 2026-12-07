@@ -1,0 +1,41 @@
+{% extends "payments/base.html" %}{% load pay_tags %}
+{% block title %}Matokeo ya malipo{% endblock %}
+{% block head %}
+<script>if (window.top !== window.self) { window.top.location.href = window.location.href; }</script>
+{% if txn and txn.status == "pending" %}<meta http-equiv="refresh" content="6">{% endif %}
+{% endblock %}
+{% block main %}
+<section class="card result">
+{% if not txn %}
+  <div class="seal seal-bad"><span class="ms">help</span></div>
+  <h2>Hatukupata malipo haya</h2>
+  <p class="muted">Kiungo hiki si sahihi au kimeisha muda. Kama umekatwa pesa, wasiliana nasi ukiwa na ujumbe wa uthibitisho.</p>
+  <a class="btn" href="{% url 'pay-page' %}">Rudi kwenye malipo</a>
+{% elif txn.status == "success" %}
+  <div class="seal seal-ok"><span class="ms">check</span></div>
+  <div class="eyebrow">Malipo yamethibitishwa</div>
+  <h1 class="title">Asante sana!</h1>
+  <p class="lead">Usajili wako wa <b>{{ txn.plan.name }}</b> umewashwa. Fungua app ya Kesha la Usiku, jumbe zote ziko wazi kwako.</p>
+  <div class="receipt">
+    <div class="line"><span>Mpango</span><b>{{ txn.plan.name }}</b></div>
+    {% if subscription %}<div class="line"><span>Unadumu hadi</span><b>{{ subscription.expires_at|date:"j M Y" }}</b></div>{% endif %}
+    <div class="line"><span>Kiasi</span><b>TSh {{ txn.amount|tsh }}</b></div>
+    {% if txn.payment_method %}<div class="line"><span>Njia</span><b>{{ txn.payment_method_label }}</b></div>{% endif %}
+    <div class="line"><span>Kumbukumbu</span><b>{{ txn.reference }}</b></div>
+  </div>
+  <p class="muted small">Kama app ilikuwa wazi, ifunge na uifungue tena ili usajili uonekane.</p>
+  <p class="verse">“Neno lako ni taa ya miguu yangu, na mwanga wa njia yangu.”<span>Zaburi 119:105</span></p>
+{% elif txn.status == "failed" %}
+  <div class="seal seal-bad"><span class="ms">close</span></div>
+  <h2>Malipo hayakukamilika</h2>
+  <p class="muted">{{ txn.failure_reason|default:"Muamala ulikataliwa au ulighairiwa." }} Hujakatwa pesa kwa muamala huu.</p>
+  <a class="btn" href="{% url 'pay-page' %}">Jaribu tena</a>
+{% else %}
+  <div class="seal seal-wait"><span class="ms">hourglass_top</span></div>
+  <h2>Tunasubiri uthibitisho…</h2>
+  <p class="muted">Kama umeweka PIN kwenye simu, subiri kidogo. Ukurasa huu unajisasisha wenyewe.</p>
+  <div class="loader" style="position:static;background:none;margin-top:12px"><div class="bar"><i></i></div></div>
+  <p class="muted small">Kumbukumbu: {{ txn.reference }}</p>
+{% endif %}
+</section>
+{% endblock %}

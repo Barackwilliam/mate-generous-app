@@ -38,3 +38,16 @@ Options to discuss with the client:
 3. **Alternative billing programmes:** Google runs these in some countries. Whether Tanzania is covered needs to be checked at the time.
 
 The backend supports all three. Entitlements do not care where the money came from, so a Play Billing adapter can be added later as another source. **This needs the client's decision before the payment screen in the app is finalised.**
+
+## Pesapal web page (`/lipia/`)
+
+Readers pay on the web, outside the Android app, so the app stays within Google Play's billing rules.
+
+1. `/lipia/`: sign in with the app account (email or phone + password), then choose a plan.
+2. `/lipia/anza/` creates a `Transaction` (gateway `pesapal`) and a Pesapal order (`SubmitOrderRequest`).
+3. `/lipia/<reference>/`: Pesapal's checkout is shown inside our own page. The page asks `/lipia/<reference>/hali/` every few seconds.
+4. Pesapal sends the reader to `/lipia/matokeo/` and notifies `/lipia/ipn/` (registered automatically, GET).
+5. Both only trigger `GetTransactionStatus`. `apply_result` activates the plan once, and only when Pesapal says COMPLETED with the right amount.
+
+Settings: `PESAPAL_ENV` (`sandbox` or `live`), `PESAPAL_CONSUMER_KEY`, `PESAPAL_CONSUMER_SECRET`, `PUBLIC_BASE_URL` (used for the callback and IPN links), optional `PESAPAL_IPN_ID`.
+To go live: put the merchant's live keys on Render and set `PESAPAL_ENV=live`.

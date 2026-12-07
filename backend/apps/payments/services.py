@@ -25,7 +25,7 @@ class PaymentError(Exception):
     pass
 
 
-def start_payment(user, *, phone, network, plan=None, content=None, series=None):
+def start_payment(user, *, phone="", network="", plan=None, content=None, series=None, gateway=None):
     if sum(x is not None for x in (plan, content, series)) != 1:
         raise PaymentError("Choose exactly one thing to pay for.")
     if plan is not None:
@@ -40,7 +40,7 @@ def start_payment(user, *, phone, network, plan=None, content=None, series=None)
             raise PaymentError("Tayari unamiliki bidhaa hii.")
         kind, amount = Transaction.Kind.PRODUCT, product.price
 
-    gateway = get_gateway()
+    gateway = get_gateway(gateway)
     txn = Transaction.objects.create(
         user=user, kind=kind, plan=plan, content=content, series=series,
         amount=amount, phone=phone, network=network, gateway=gateway.name,
@@ -63,7 +63,11 @@ def refresh_status(txn):
     """Ask the gateway for the truth about a pending transaction."""
     if txn.status != Transaction.Status.PENDING:
         return txn
-    result = get_gateway(txn.gateway).check_status(txn)
+    try:
+        result = get_gateway(txn.gateway).check_status(txn)
+    except Exception:  # gateway unreachable: try again on the next poll
+        log.exception("Gateway status check failed for %s", txn.reference)
+        return txn
     if result.status != "pending":
         apply_result(txn.pk, result, source="status_check")
         txn.refresh_from_db()

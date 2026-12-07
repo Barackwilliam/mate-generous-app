@@ -44,7 +44,7 @@ App ya Android ya maktaba ya Kikristo kwa Kiswahili (na Kiingereza), yenye ibada
 - Database: Supabase Postgres (session pooler); SQLite ukiwa local
 - Auth: JWT ya backend yenyewe (email au namba ya simu + nenosiri), kurejesha nenosiri kwa namba ya tarakimu 6 kwa email
 - Hosting / Deploy: Render (free, `render.yaml`), APK kupitia Codemagic (`codemagic.yaml`, mashine ya bure `mac_mini_m2`)
-- Huduma za nje: Supabase Storage (picha public, audio private kwa signed URLs), Brevo SMTP (email), UptimeRobot (kuzuia Render isilale). Malipo: gateway bado haijachaguliwa (sandbox kwa sasa)
+- Huduma za nje: Supabase Storage (picha public, audio private kwa signed URLs), Brevo SMTP (email), UptimeRobot (kuzuia Render isilale). Malipo: Pesapal API 3.0 kwenye ukurasa wa wavuti `/lipia/` (sandbox ya Pesapal hadi funguo za mteja ziwekwe); app bado inatumia sandbox gateway
 
 ## 📁 Muundo wa project
 ```
@@ -54,7 +54,7 @@ backend/apps/accounts/   # users, login, kurejesha nenosiri, kufuta akaunti (del
 backend/apps/catalog/    # idara, series, maudhui, home sections, import ya JSON, seed ya sampuli, ukurasa wa Pakia audio, static/kesha (CSS + logo ya admin)
 backend/apps/library/    # bookmarks, favourites, historia, streak
 backend/apps/subscriptions/ # plans, subscriptions, purchases, entitlements.py (nani anafungua nini)
-backend/apps/payments/   # transactions, gateway adapter (sandbox)
+backend/apps/payments/   # transactions, gateways.py (sandbox + Pesapal), web.py + templates/payments + static/kesha/pay.css (ukurasa wa /lipia/)
 backend/apps/audit/      # audit log ya hatua za mkono
 mobile/lib/screens/      # screens zote za app
 mobile/lib/api/          # ApiClient (offline-first cache), models
@@ -81,7 +81,7 @@ flutter build apk --release --dart-define=API_BASE_URL=https://mate-generous-api
 ```
 
 ## 🔑 Environment variables
-Backend (Render): `DJANGO_DEBUG`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_SECURE_SSL_REDIRECT`, `DATABASE_URL`, `CORS_ALLOWED_ORIGINS`, `SHARE_BASE_URL`, `PAYMENT_GATEWAY`, `PAYMENT_CALLBACK_SECRET`, `ALLOW_SANDBOX_PAYMENTS`, `SUPABASE_S3_ENDPOINT`, `SUPABASE_S3_REGION`, `SUPABASE_S3_ACCESS_KEY_ID`, `SUPABASE_S3_SECRET_ACCESS_KEY`, `SUPABASE_PUBLIC_BUCKET`, `SUPABASE_PRIVATE_BUCKET`, `SIGNED_URL_SECONDS`, `AUDIO_MAX_MB` (default 80), `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_FULL_NAME`, `DJANGO_SUPERUSER_PASSWORD`.
+Backend (Render): `DJANGO_DEBUG`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_SECURE_SSL_REDIRECT`, `DATABASE_URL`, `CORS_ALLOWED_ORIGINS`, `SHARE_BASE_URL`, `PAYMENT_GATEWAY`, `PAYMENT_CALLBACK_SECRET`, `ALLOW_SANDBOX_PAYMENTS`, `PESAPAL_ENV` (sandbox/live), `PESAPAL_CONSUMER_KEY`, `PESAPAL_CONSUMER_SECRET`, `PESAPAL_IPN_ID` (si lazima), `PUBLIC_BASE_URL`, `SUPABASE_S3_ENDPOINT`, `SUPABASE_S3_REGION`, `SUPABASE_S3_ACCESS_KEY_ID`, `SUPABASE_S3_SECRET_ACCESS_KEY`, `SUPABASE_PUBLIC_BUCKET`, `SUPABASE_PRIVATE_BUCKET`, `SIGNED_URL_SECONDS`, `AUDIO_MAX_MB` (default 80), `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_FULL_NAME`, `DJANGO_SUPERUSER_PASSWORD`.
 App (build): `API_BASE_URL` (`--dart-define`).
 Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWORD`, `CM_KEY_ALIAS`, `CM_KEY_PASSWORD`.
 
@@ -90,7 +90,8 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 - `entitlements.py` pekee ndiyo inaamua kufungua maudhui (free / subscriber / premium + purchases), ili sheria zisitofautiane.
 - Purchase ni tofauti na Subscription, ili vitu vilivyonunuliwa vibaki usajili ukiisha.
 - Kila hatua ya mkono ya kifedha au entitlement inaandikwa kwenye AuditLog, kwa sababu ni sharti la mteja.
-- Malipo yanapitia gateway adapter (sandbox sasa), ili kubadilisha gateway kusiguse sehemu nyingine.
+- Malipo yanapitia gateway adapter, ili kubadilisha gateway kusiguse sehemu nyingine.
+- Malipo ya kweli ni Pesapal **nje ya app** (ukurasa wa wavuti `/lipia/`: ingia → chagua mpango → checkout ya Pesapal ndani ya fremu yetu → matokeo), ili app ibaki ndani ya sheria za Google Play Billing. IPN na callback ni ishara tu: hali inasomwa kwa `GetTransactionStatus` kabla ya kuwasha usajili (kiasi lazima kilingane). App haina kitufe/kiungo cha kulipia.
 - App ni offline-first (cache kwenye simu + prefetch ya jumbe 60), kwa sababu Render ya bure inalala na mtandao si wa uhakika.
 - Bei za plans zinatoka admin (sio kwenye app), kwa uamuzi wa mteja.
 - Jina la app ni **Kesha la Usiku**; header: ☰ kushoto, jina katikati, 🔍 kulia; SW/EN ndogo kwenye menyu, sio juu (mrejesho wa mteja).
@@ -115,7 +116,7 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 
 ## ✅ Hali ilivyo sasa (toleo 0.7.0, ~60% ya Phase One kwa mteja)
 Imekamilika:
-- Backend: auth, kurejesha nenosiri, idara/series/maudhui, home sections, search, topics, library + streak, subscription engine, payments (sandbox), audit log, import ya JSON kwenye admin, Supabase Storage, kupakia audio kwenye admin (preview, urefu wenyewe, kichujio "Ina audio"), kufuta akaunti (API + ukurasa wa wavuti kwa Google Play), dashibodi ya admin ya premium (usiku + dhahabu kila ukurasa, login ya kifahari yenye picha ya mchungaji, upau wa chini kama app kwenye simu, orodha kama kadi, Pakia audio ya hatua 3, fomu kwa vichupo, Kiswahili kote).
+- Backend: auth, kurejesha nenosiri, idara/series/maudhui, home sections, search, topics, library + streak, subscription engine, payments (sandbox kwa app + Pesapal kwenye ukurasa wa premium `/lipia/`, simu na kompyuta), audit log, import ya JSON kwenye admin, Supabase Storage, kupakia audio kwenye admin (preview, urefu wenyewe, kichujio "Ina audio"), kufuta akaunti (API + ukurasa wa wavuti kwa Google Play), dashibodi ya admin ya premium (usiku + dhahabu kila ukurasa, login ya kifahari yenye picha ya mchungaji, upau wa chini kama app kwenye simu, orodha kama kadi, Pakia audio ya hatua 3, fomu kwa vichupo, Kiswahili kote).
 - App: muonekano wa template kwenye screens zote, header + menyu ya pembeni, SW/EN, msomaji (cream/usiku, Aa), audio player ya background, offline cache, Shiriki kwa wanachama, splash ya HD "Neno ni Taa" yenye mchungaji na Zaburi 119:105, logo mpya + adaptive icon, ukumbusho wa kila usiku (muda unabadilika, SW/EN), Futa akaunti kwenye Akaunti na Mipangilio.
 - Deploy: Render (auto kutoka push), Codemagic (auto kupitia webhook), signing ya kudumu.
 - Maudhui: jumbe 8 za Kesha la Usiku (25 Nov – 2 Des) zimepakiwa; sampuli zimefutwa.
@@ -129,13 +130,14 @@ Inaendelea:
 - Jina "NA PASTOR MAKORE" kwenye splash na mwandishi "Mch. Mate Generous" kwenye maudhui bado hayajathibitishwa na mteja.
 - Ukumbusho na code ya Kotlin hujengwa kwenye Codemagic tu (hakuna Android SDK kwenye mazingira ya Claude); ukumbusho haujajaribiwa bado kwenye simu halisi.
 - Bila vigezo vya Supabase Storage kwenye Render, faili zinazopakiwa hupotea kila deploy; bila vya Brevo, email za nenosiri hazitumwi.
+- Pesapal haijajaribiwa dhidi ya server yao halisi (mtandao wa mazingira ya Claude unaizuia); imejaribiwa kwa majibu yaliyoigwa ya API v3. Funguo za Render bado hazijawekwa, kwa hiyo `/lipia/` inaonyesha hitilafu ya kufungua malipo hadi ziwekwe.
 - Maandiko ya Biblia kutoka ChatGPT yanaweza yasilingane na SUV; yakaguliwe kabla ya kuchapisha.
 
 ## 🎯 Hatua zinazofuata (kwa kipaumbele)
-1. Uamuzi wa malipo: Google Play Billing dhidi ya mobile money, na gateway (AzamPay/Selcom); kisha kujenga kipengele 8.
+1. Pesapal: mteja afungue akaunti ya Pesapal Business, funguo (consumer key/secret) ziwekwe kwenye Render, jaribio la sandbox, kisha `PESAPAL_ENV=live`. Kuamua jinsi wasomaji watajua kuhusu `/lipia/` (si ndani ya app).
 2. Ukurasa wa Kuhusu Sisi (picha ya mchungaji + maelezo kutoka kwa mteja); uamuzi wa `applicationId` kabla ya Play Store.
 3. Play Console (Organization, D-U-N-S, ukurasa wa privacy policy, data safety; link ya kufuta akaunti ni `/account/delete/`) → Internal testing.
 4. Kuweka Supabase Storage na Brevo kwenye Render (lazima kabla ya kupakia audio); email za testers kwenye Codemagic.
 5. Kupakia maudhui (archive ya nyuma + idara zote) na audio (sauti ya mchungaji au Azure TTS).
 
-Ilisasishwa mwisho: 2026-12-05
+Ilisasishwa mwisho: 2026-12-07

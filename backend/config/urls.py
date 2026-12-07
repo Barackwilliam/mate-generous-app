@@ -7,6 +7,7 @@ from rest_framework.routers import DefaultRouter
 
 from apps.catalog import views as catalog
 from apps.accounts.web import delete_account_page
+from apps.payments import web as pay
 
 admin.site.site_header = "Kesha la Usiku"
 admin.site.site_title = "Kesha la Usiku"
@@ -21,6 +22,13 @@ router.register("contents", catalog.ContentViewSet, basename="content")
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("account/delete/", delete_account_page, name="delete-account-page"),
+    path("lipia/", pay.pay_page, name="pay-page"),
+    path("lipia/anza/", pay.start, name="pay-start"),
+    path("lipia/matokeo/", pay.result, name="pay-result"),
+    path("lipia/ipn/", pay.ipn, name="pay-ipn"),
+    path("lipia/toka/", pay.sign_out, name="pay-signout"),
+    path("lipia/<str:reference>/", pay.checkout, name="pay-checkout"),
+    path("lipia/<str:reference>/hali/", pay.status, name="pay-status"),
     path("health/", lambda request: JsonResponse({"ok": True})),
     path("api/home/", catalog.HomeView.as_view(), name="home"),
     path("api/share/<slug:slug>/", catalog.ShareLandingView.as_view(), name="share"),

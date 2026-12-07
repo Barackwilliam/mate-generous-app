@@ -1,0 +1,99 @@
+{% extends "payments/base.html" %}{% load static pay_tags %}
+{% block steps %}
+<ol class="steps" aria-label="Hatua">
+  <li class="{% if user %}done{% else %}on{% endif %}"><span>{% if user %}✓{% else %}1{% endif %}</span>Ingia</li>
+  <li class="{% if user %}on{% endif %}"><span>2</span>Chagua mpango</li>
+  <li><span>3</span>Lipia</li>
+</ol>
+{% endblock %}
+{% block main %}
+{% if not user %}
+<section class="hero">
+  <div class="art" style="background-image:url('{% static 'kesha/login.jpg' %}')">
+    <div class="art-text">
+      <div class="eyebrow">Usajili wa Kesha la Usiku</div>
+      <h1>Fungua jumbe zote</h1>
+      <ul class="perks">
+        <li><span class="ms">check_circle</span>Ibada ya kila usiku na jumbe zote za nyuma</li>
+        <li><span class="ms">check_circle</span>Sikiliza audio hata simu ikiwa imefungwa</li>
+        <li><span class="ms">check_circle</span>Shiriki jumbe na familia na marafiki</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <div class="eyebrow">Hatua ya 1</div>
+    <h2>Ingia kwa akaunti yako ya app</h2>
+    <p class="muted small" style="margin:0">Tumia email au namba ya simu na nenosiri ulilotumia kwenye app ya Kesha la Usiku.</p>
+    {% if cancelled %}<div class="alert alert-info"><span class="ms">info</span>Malipo yalighairiwa. Unaweza kujaribu tena wakati wowote.</div>{% endif %}
+    {% if error %}<div class="alert alert-bad"><span class="ms">error</span>{{ error }}</div>{% endif %}
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="action" value="login">
+      <label for="identifier">Email au namba ya simu</label>
+      <input id="identifier" name="identifier" type="text" autocomplete="username" inputmode="email" required value="{{ identifier }}" placeholder="mf. 0712 345 678">
+      <label for="password">Nenosiri</label>
+      <div class="field">
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="eye" type="button" aria-label="Onyesha nenosiri" onclick="var p=document.getElementById('password');var s=p.type==='password';p.type=s?'text':'password';this.firstChild.textContent=s?'visibility_off':'visibility'"><span class="ms">visibility</span></button>
+      </div>
+      <button class="btn" type="submit">Endelea <span class="ms">arrow_forward</span></button>
+    </form>
+    <div class="methods" aria-label="Njia za kulipa">{% for m in methods %}<span>{{ m }}</span>{% endfor %}</div>
+    <div class="secure"><span class="ms">lock</span>Malipo salama kupitia Pesapal. Hatuhifadhi namba za kadi.</div>
+    <p class="muted small">Huna akaunti? Pakua app ya Kesha la Usiku, jisajili, kisha rudi hapa.</p>
+  </div>
+</section>
+{% else %}
+<section>
+  <div class="head">
+    <div class="eyebrow">Karibu, {{ first_name|default:"msomaji" }}</div>
+    <h1>Chagua mpango wako</h1>
+    <p class="lead">Usajili unawashwa kwenye app yako mara tu malipo yanapothibitishwa.</p>
+  </div>
+  {% if current %}
+    <div class="current"><span class="ms">verified</span><div>Una usajili hai wa <b>{{ current.plan.name }}</b> hadi <b>{{ current.expires_at|date:"j M Y" }}</b>. Ukilipa tena, muda mpya unaongezwa baada ya huo.</div></div>
+  {% endif %}
+  {% if error %}<div class="alert alert-bad"><span class="ms">error</span>{{ error }}</div>{% endif %}
+  {% if plans %}
+  <form method="post" action="{% url 'pay-start' %}" id="plans">{% csrf_token %}
+    <div class="plans">
+      {% for p in plans %}
+      <label class="plan">
+        {% if p.is_best %}<span class="chip chip-gold ribbon">Bora zaidi</span>{% endif %}
+        <input type="radio" name="plan" value="{{ p.pk }}" data-price="{{ p.price|tsh }}" data-name="{{ p.name }}" {% if p.is_best or forloop.first and not plans.1 %}checked{% endif %} required>
+        <div class="plan-body">
+          <div class="plan-top"><span class="plan-name">{{ p.name }}</span><span class="tick"><span class="ms">check</span></span></div>
+          {% if p.tier == "premium" %}<span class="chip">Premium · maktaba ya mahubiri</span>{% else %}<span class="chip">Jumbe na audio zote</span>{% endif %}
+          <div class="price"><b>TSh {{ p.price|tsh }}</b><small>/ siku {{ p.duration_days }}</small></div>
+          {% if p.duration_days > 31 %}<div class="per">≈ TSh {{ p.per_month|tsh }} kwa mwezi</div>{% endif %}
+          {% if p.description %}<p class="desc">{{ p.description }}</p>{% endif %}
+        </div>
+      </label>
+      {% endfor %}
+    </div>
+    <div class="paybar">
+      <div class="sum">Jumla<b id="sum">—</b></div>
+      <button class="btn" type="submit" id="go">Lipia sasa <span class="ms">lock</span></button>
+    </div>
+  </form>
+  <div class="methods" aria-label="Njia za kulipa">{% for m in methods %}<span>{{ m }}</span>{% endfor %}</div>
+  <div class="secure"><span class="ms">lock</span>Utalipa kwenye ukurasa salama wa Pesapal ndani ya ukurasa huu. Hatuhifadhi namba za kadi.</div>
+  {% else %}
+  <div class="card center"><h2>Hakuna mpango kwa sasa</h2><p class="muted">Bei bado hazijawekwa. Jaribu tena baadaye.</p></div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var form = document.getElementById("plans"); if (!form) return;
+  var sum = document.getElementById("sum"), go = document.getElementById("go");
+  function update() {
+    var c = form.querySelector("input[name=plan]:checked");
+    sum.textContent = c ? "TSh " + c.dataset.price : "—"; go.disabled = !c;
+  }
+  form.addEventListener("change", update); update();
+  form.addEventListener("submit", function () { go.disabled = true; go.firstChild.textContent = "Inaandaa malipo… "; });
+})();
+</script>
+{% endblock %}

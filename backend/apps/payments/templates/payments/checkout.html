@@ -1,0 +1,54 @@
+{% extends "payments/base.html" %}{% load pay_tags %}
+{% block title %}Lipia {{ txn.plan.name }}{% endblock %}
+{% block steps %}
+<ol class="steps" aria-label="Hatua">
+  <li class="done"><span>✓</span>Ingia</li><li class="done"><span>✓</span>Chagua mpango</li><li class="on"><span>3</span>Lipia</li>
+</ol>
+{% endblock %}
+{% block main %}
+<div class="pay-grid">
+  <aside class="card summary">
+    <div class="eyebrow">Muhtasari</div>
+    <h2 style="margin-top:6px">{{ txn.plan.name }}</h2>
+    <div class="line"><span>Muda</span><b>Siku {{ txn.plan.duration_days }}</b></div>
+    <div class="line"><span>Akaunti</span><b>{{ user.email|default:user.phone }}</b></div>
+    <div class="line"><span>Kumbukumbu</span><b>{{ txn.reference }}</b></div>
+    <div class="total"><span class="muted">Jumla</span><b>TSh {{ txn.amount|tsh }}</b></div>
+    <div class="methods">{% for m in methods %}<span>{{ m }}</span>{% endfor %}</div>
+    <a class="btn btn-ghost" href="{% url 'pay-page' %}"><span class="ms">arrow_back</span>Badili mpango</a>
+  </aside>
+  <section class="card frame">
+    <div class="frame-bar"><span class="ms">lock</span><b>Malipo salama</b><small>kupitia Pesapal</small></div>
+    {% if txn.checkout_url %}
+    <div class="frame-body">
+      <div class="loader" id="loader"><div class="bar"><i></i></div>Inafungua ukurasa wa malipo…</div>
+      <iframe id="pesapal" onload="document.getElementById('loader').classList.add('gone')" src="{{ txn.checkout_url }}" title="Malipo ya Pesapal" allow="payment"></iframe>
+    </div>
+    <div class="waiting"><span class="dot"></span><span id="waiting">Chagua M-Pesa, Mixx, Airtel Money au kadi, kisha thibitisha kwenye simu yako. Ukurasa huu utajisasisha wenyewe.</span></div>
+    {% else %}
+    <div style="padding:26px">
+      <div class="alert alert-bad"><span class="ms">error</span>Imeshindikana kufungua malipo kwa sasa. {{ txn.failure_reason }}</div>
+      <a class="btn" href="{% url 'pay-page' %}">Jaribu tena</a>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if txn.checkout_url %}
+<script>
+(function () {
+  var loader = document.getElementById("loader");
+  setTimeout(function () { loader.classList.add("gone"); }, 9000);
+  var done = "/lipia/matokeo/?OrderMerchantReference={{ txn.reference|urlencode }}&OrderTrackingId={{ txn.gateway_reference|urlencode }}";
+  function check() {
+    fetch("{% url 'pay-status' txn.reference %}", { credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d.status === "success" || d.status === "failed") window.location.href = done; else setTimeout(check, 5000); })
+      .catch(function () { setTimeout(check, 8000); });
+  }
+  setTimeout(check, 8000);
+})();
+</script>
+{% endif %}
+{% endblock %}
