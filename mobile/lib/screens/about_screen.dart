@@ -120,11 +120,7 @@ class _AboutBody extends StatelessWidget {
                 ],
               ]),
             ),
-            const SizedBox(height: 26),
           ],
-          Center(child: Image.asset(Img.logo, width: 74, filterQuality: FilterQuality.high)),
-          const SizedBox(height: 8),
-          Center(child: Text('Kesha la Usiku', style: TextStyle(color: p.faint, fontSize: 12.5))),
         ]),
       ),
     ]);
