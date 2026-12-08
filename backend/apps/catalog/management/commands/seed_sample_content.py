@@ -204,7 +204,9 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **opts):
-        if opts["once"] and Author.objects.filter(slug="mate-sample").exists():
+        # Samples are for an empty install only: once the admin has real content
+        # (or deleted the samples), a deploy must never bring them back.
+        if opts["once"] and (Author.objects.filter(slug="mate-sample").exists() or Content.objects.exists()):
             self.stdout.write("Samples were added before; skipped.")
             return
 

@@ -65,6 +65,7 @@ mobile/lib/reminder/     # daraja la ukumbusho wa usiku (MethodChannel `kesha/re
 mobile/lib/links/        # kufungua email, simu na WhatsApp (MethodChannel `kesha/links`)
 mobile/android/.../kotlin/ # MainActivity (channels reminder + links) + Reminder.kt (AlarmManager + notification, bila plugin)
 mobile/assets/           # fonts (Lora, Plus Jakarta Sans, Cinzel ya jina), images (splash_art = mchungaji + Biblia, HD)
+backend/content/         # kesha-1.json: jumbe 8 za Kesha la Usiku, zinaingizwa zenyewe kwenye database mpya
 docs/                    # ARCHITECTURE, API, PAYMENTS, CONTENT_IMPORT, PLAY_STORE (majibu ya fomu zote za Play Console), screenshots
 ```
 
@@ -73,7 +74,7 @@ docs/                    # ARCHITECTURE, API, PAYMENTS, CONTENT_IMPORT, PLAY_STO
 cd backend && python3 -m venv ../.venv && . ../.venv/bin/activate && pip install -r requirements.txt
 DJANGO_DEBUG=1 python manage.py migrate && DJANGO_DEBUG=1 python manage.py runserver
 DJANGO_DEBUG=1 python manage.py test
-python manage.py import_content faili.json [--replace-samples] [--dry-run]
+python manage.py import_content faili.json [--replace-samples] [--dry-run] [--if-empty]
 
 cd mobile && flutter pub get
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
@@ -82,7 +83,7 @@ flutter build apk --release --dart-define=API_BASE_URL=https://mate-generous-api
 ```
 
 ## 🔑 Environment variables
-Backend (Render): `DJANGO_DEBUG`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_SECURE_SSL_REDIRECT`, `DATABASE_URL`, `CORS_ALLOWED_ORIGINS`, `SHARE_BASE_URL`, `PAYMENT_GATEWAY`, `PAYMENT_CALLBACK_SECRET`, `ALLOW_SANDBOX_PAYMENTS`, `PESAPAL_ENV` (sandbox/live), `PESAPAL_CONSUMER_KEY`, `PESAPAL_CONSUMER_SECRET`, `PESAPAL_IPN_ID` (si lazima), `PUBLIC_BASE_URL`, `LEGAL_OWNER_NAME`, `LEGAL_CONTACT_EMAIL`, `REVIEWER_EMAIL`, `REVIEWER_PASSWORD` (akaunti ya mkaguzi wa Google, inaundwa kila deploy), `SUPABASE_S3_ENDPOINT`, `SUPABASE_S3_REGION`, `SUPABASE_S3_ACCESS_KEY_ID`, `SUPABASE_S3_SECRET_ACCESS_KEY`, `SUPABASE_PUBLIC_BUCKET`, `SUPABASE_PRIVATE_BUCKET`, `SIGNED_URL_SECONDS`, `AUDIO_MAX_MB` (default 80), `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_FULL_NAME`, `DJANGO_SUPERUSER_PASSWORD`.
+Backend (Render): `DJANGO_DEBUG`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` / `DJANGO_CSRF_TRUSTED_ORIGINS` / `PUBLIC_BASE_URL` (si lazima: zinachukuliwa zenyewe kutoka `RENDER_EXTERNAL_HOSTNAME`; ziweke kwa domain yako tu), `DJANGO_SECURE_SSL_REDIRECT`, `DATABASE_URL`, `CORS_ALLOWED_ORIGINS`, `SHARE_BASE_URL`, `PAYMENT_GATEWAY`, `PAYMENT_CALLBACK_SECRET`, `ALLOW_SANDBOX_PAYMENTS`, `PESAPAL_ENV` (sandbox/live), `PESAPAL_CONSUMER_KEY`, `PESAPAL_CONSUMER_SECRET`, `PESAPAL_IPN_ID` (si lazima), `LEGAL_OWNER_NAME`, `LEGAL_CONTACT_EMAIL`, `REVIEWER_EMAIL`, `REVIEWER_PASSWORD` (akaunti ya mkaguzi wa Google, inaundwa kila deploy), `SUPABASE_S3_ENDPOINT`, `SUPABASE_S3_REGION`, `SUPABASE_S3_ACCESS_KEY_ID`, `SUPABASE_S3_SECRET_ACCESS_KEY`, `SUPABASE_PUBLIC_BUCKET`, `SUPABASE_PRIVATE_BUCKET`, `SIGNED_URL_SECONDS`, `AUDIO_MAX_MB` (default 80), `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_FULL_NAME`, `DJANGO_SUPERUSER_PASSWORD`.
 App (build): `API_BASE_URL` (`--dart-define`).
 Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWORD`, `CM_KEY_ALIAS`, `CM_KEY_PASSWORD`.
 
@@ -108,6 +109,7 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 - Kila APK inasainiwa kwa upload key moja ya kudumu, ili kusasisha bila kufuta app.
 - **Logo ni ya mteja na inatumika nzima** (badge ya duara: kitabu + KESHA LA USIKU + NA PASTOR MAKORE, `assets/images/logo.webp`) kwenye icon ya app, splash ya mfumo, menyu na Ingia. Usiikate wala kuibadilisha: mteja alilalamika ilipobaki kitabu pekee.
 - **Kuhusu Sisi** ni ukurasa mmoja tu (`AboutPage`, pk=1) unaohaririwa kwenye dashibodi (Maudhui → Kuhusu Sisi): picha, jina, cheo, andiko, hadithi, maono, huduma (inline, ikoni 10 za kuchagua) na mawasiliano, SW + EN. Maandishi ya sampuli yanawekwa na migration 0008; bila picha, app inaonyesha `assets/images/pastor.webp`. Sehemu tupu hazionekani. Email/simu/WhatsApp zinafunguliwa kwa Intent ya Kotlin (bila `url_launcher`); ikishindikana, zinanakiliwa.
+- **Deploy kwenye database mpya:** migrations zinaweka idara, plans, Home na Kuhusu Sisi; `import_content --if-empty content/kesha-1.json` inaweka jumbe 8 mara ya kwanza tu (deploy zinazofuata haziguse maudhui). `seed_sample_content` haitumiki tena kwenye deploy, na `--once` yake haifanyi kitu kama kuna maudhui yoyote, ili sampuli zisirudi. Anwani ya server inatoka `RENDER_EXTERNAL_HOSTNAME`, kwa hiyo kuhamia akaunti/huduma nyingine ya Render hakuhitaji kubadilisha settings.
 - Fonti ziko ndani ya app (OFL), ili zifanye kazi bila mtandao.
 
 ## 📐 Conventions
@@ -122,7 +124,7 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 Imekamilika:
 - Backend: auth, kurejesha nenosiri, idara/series/maudhui, home sections, search, topics, library + streak, subscription engine, payments (sandbox kwa app + Pesapal kwenye ukurasa wa premium `/lipia/`, simu na kompyuta), audit log, import ya JSON kwenye admin, Supabase Storage, kupakia audio kwenye admin (preview, urefu wenyewe, kichujio "Ina audio"), kufuta akaunti (API + ukurasa wa wavuti kwa Google Play), dashibodi ya admin ya premium (usiku + dhahabu kila ukurasa, login ya kifahari yenye picha ya mchungaji, upau wa chini kama app kwenye simu, orodha kama kadi, Pakia audio ya hatua 3, fomu kwa vichupo, Kiswahili kote).
 - App: muonekano wa template kwenye screens zote, header + menyu ya pembeni, SW/EN, msomaji (cream/usiku, Aa), audio player ya background, offline cache, Shiriki kwa wanachama, splash ya HD "Neno ni Taa" yenye mchungaji na Zaburi 119:105, logo ya mteja (badge nzima) kwenye icon, splash ya mfumo, menyu na Ingia, ukumbusho wa kila usiku (muda unabadilika, SW/EN), Futa akaunti kwenye Akaunti na Mipangilio, skrini ya Uanachama (bila malipo ndani ya app), Sera ya Faragha ndani ya app (menyu, Akaunti, usajili), Kuhusu Sisi (picha ya mchungaji, hadithi, maono, huduma, mawasiliano; yote kutoka dashibodi). Toleo 0.8.0.
-- Deploy: Render (auto kutoka push), Codemagic (auto kupitia webhook), signing ya kudumu.
+- Deploy: Render (auto kutoka push), Codemagic (auto kupitia webhook), signing ya kudumu. Kuhamia Render na Supabase mpya kunaendelea (code iko tayari; anwani mpya ikipatikana, ibadilishwe kwenye `codemagic.yaml`).
 - Maudhui: jumbe 8 za Kesha la Usiku (25 Nov – 2 Des) zimepakiwa; sampuli zimefutwa.
 
 Inaendelea:
@@ -138,6 +140,7 @@ Inaendelea:
 - Maandiko ya Biblia kutoka ChatGPT yanaweza yasilingane na SUV; yakaguliwe kabla ya kuchapisha.
 
 ## 🎯 Hatua zinazofuata (kwa kipaumbele)
+0. Kuhamia akaunti mpya: Supabase mpya (session pooler + buckets `media-public`/`media-private` + funguo za S3) → Render mpya kwa Blueprint → anwani mpya kwenye `codemagic.yaml` (`API_BASE_URL`) na UptimeRobot → APK mpya. Kisha audio 7 (maandishi + kupakia).
 1. Pesapal: mteja afungue akaunti ya Pesapal Business, funguo (consumer key/secret) ziwekwe kwenye Render, jaribio la sandbox, kisha `PESAPAL_ENV=live`. Kuamua jinsi wasomaji watajua kuhusu `/lipia/` (si ndani ya app).
 2. Mteja ajaze Kuhusu Sisi kwenye dashibodi (maandishi kamili, mawasiliano, picha kubwa ya mchungaji); uamuzi wa `applicationId` kabla ya Play Store.
 3. Play Store: fuata `docs/PLAY_STORE.md` sehemu A (kazi za mtumiaji: applicationId, akaunti ya Play Console, vigezo vya LEGAL_* na REVIEWER_* kwenye Render, Brevo, video ya audio, picha za store), kisha pakia AAB kwenye Internal testing.

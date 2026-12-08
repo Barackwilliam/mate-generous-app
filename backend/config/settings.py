@@ -33,6 +33,13 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
+# Render tells the service its own address, so moving to another Render account
+# or service name needs no host settings (https://render.com/docs/environment-variables).
+RENDER_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")
+if RENDER_HOST:
+    ALLOWED_HOSTS.append(RENDER_HOST)
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_HOST}")
+
 INSTALLED_APPS = [
     "unfold",
     "unfold.contrib.filters",
@@ -208,7 +215,7 @@ PESAPAL_ENV = os.environ.get("PESAPAL_ENV", "sandbox")  # "sandbox" or "live"
 PESAPAL_CONSUMER_KEY = os.environ.get("PESAPAL_CONSUMER_KEY", "")
 PESAPAL_CONSUMER_SECRET = os.environ.get("PESAPAL_CONSUMER_SECRET", "")
 PESAPAL_IPN_ID = os.environ.get("PESAPAL_IPN_ID", "")  # optional: registered automatically when empty
-PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://mate-generous-api.onrender.com")
+PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL") or (f"https://{RENDER_HOST}" if RENDER_HOST else "http://localhost:8000")
 if PAYMENT_GATEWAY == "sandbox" and not DEBUG and not env_bool("ALLOW_SANDBOX_PAYMENTS"):
     raise RuntimeError("The sandbox payment gateway must not run in production.")
 

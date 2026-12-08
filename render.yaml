@@ -3,14 +3,16 @@
 #   Use a free Supabase Postgres instead and paste its connection string as DATABASE_URL.
 # - Free web services sleep after 15 minutes idle and take ~1 minute to wake up.
 # Real payments stay off (sandbox) until a gateway is chosen.
+# On a new, empty database the first deploy loads the Kesha la Usiku messages in
+# backend/content/ (import_content --if-empty); later deploys leave content alone.
 
 services:
   - type: web
-    name: mate-generous-api
+    name: mate-generous-api  # a new Render account gets this name with a suffix, e.g. mate-generous-api-xxxx.onrender.com
     runtime: python
     plan: free
     rootDir: backend
-    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput && (python manage.py createsuperuser --noinput || true) && python manage.py seed_sample_content --once && python manage.py ensure_reviewer
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput && (python manage.py createsuperuser --noinput || true) && python manage.py import_content --if-empty content/kesha-1.json && python manage.py ensure_reviewer
     startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --timeout 300
     healthCheckPath: /health/
     envVars:
@@ -22,10 +24,9 @@ services:
         generateValue: true
       - key: PAYMENT_CALLBACK_SECRET
         generateValue: true
-      - key: DJANGO_ALLOWED_HOSTS
-        value: mate-generous-api.onrender.com
-      - key: DJANGO_CSRF_TRUSTED_ORIGINS
-        value: https://mate-generous-api.onrender.com
+      # The service's own address (ALLOWED_HOSTS, CSRF, PUBLIC_BASE_URL) comes from
+      # Render's RENDER_EXTERNAL_HOSTNAME: nothing to set here. Add DJANGO_ALLOWED_HOSTS,
+      # DJANGO_CSRF_TRUSTED_ORIGINS and PUBLIC_BASE_URL only for a custom domain.
       # Supabase Storage (Dashboard → Storage → S3 Connection). Buckets:
       # media-public (Public bucket ON) for images, media-private (OFF) for audio.
       - key: SUPABASE_S3_ENDPOINT
@@ -68,8 +69,6 @@ services:
         sync: false
       - key: PESAPAL_CONSUMER_SECRET
         sync: false
-      - key: PUBLIC_BASE_URL
-        value: https://mate-generous-api.onrender.com
       - key: LEGAL_OWNER_NAME
         sync: false
       - key: LEGAL_CONTACT_EMAIL
