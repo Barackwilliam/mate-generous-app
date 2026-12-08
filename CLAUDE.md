@@ -115,7 +115,7 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 - Mtindo wa code: maneno yote ya UI yapitie `context.s` (`lib/i18n/strings.dart`), rangi zipitie `context.pal`; data ya skrini ipitie `LiveData` ili ijisasishe kutoka cache.
 - Lugha ya UI: Kiswahili (default) na Kiingereza; maudhui yanabaki lugha yaliyoandikwa.
 - Git workflow: kazi kwenye branch `claude/eloquent-wright-9fvnov`; push inakwenda kwenye branch hiyo **na** `main` kwa pamoja (Render na Codemagic zinadeploy kutoka hapo). Commit author: anwani ya GitHub noreply.
-- Tests: backend `manage.py test`, app `flutter test` (pamoja na test ya simu ndogo 360px kwa SW na EN) zipite kabla ya push.
+- Tests: backend `manage.py test`, app `flutter test` (pamoja na test ya simu ndogo 360px kwa SW na EN) zipite kabla ya push; hakuna GitHub Actions (iliondolewa: account ilifungwa kwa billing), kwa hiyo tests zinaendeshwa hapa kabla ya kila push.
 - Epuka: ku-commit `.env`, `key.properties`, `*.jks`; golden tests kwenye repo (zinatofautiana kati ya Linux na Mac ya Codemagic); jina "Mate Generous" kwenye UI; picha za mwezi.
 
 ## ✅ Hali ilivyo sasa (toleo 0.8.0, ~65% ya Phase One kwa mteja)
