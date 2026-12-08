@@ -26,6 +26,7 @@ Base URL: `/api/`. Send `Authorization: Bearer <access token>` once the user is 
 | GET | `contents/<slug>/` | reader: `body`, `application`, `prayer`, `navigation.previous/next`, `share`, `user_state`; locked items get `preview` + `unlock` instead |
 | GET | `contents/<slug>/audio/` | `{url, expires_in}` after an access check (signed Supabase link), 403 if locked |
 | GET | `share/<slug>/` | public data for the shared-link web page (excerpt only) |
+| GET | `about/?lang=sw\|en` | "Kuhusu Sisi": `photo` (null → the app's own picture), `name`, `role`, `verse_text`, `verse_ref`, `story`, `vision`, `services[{icon,title}]`, `email`, `phone`, `whatsapp`, `location`. English falls back to Swahili; empty fields are null and hidden in the app |
 
 `q` searches title, Scripture reference, summary, text, series, topic and author. Locked items still show in results with `is_locked: true` so users can see what a subscription opens; their text is never returned.
 

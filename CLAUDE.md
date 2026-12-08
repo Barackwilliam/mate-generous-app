@@ -51,7 +51,7 @@ App ya Android ya maktaba ya Kikristo kwa Kiswahili (na Kiingereza), yenye ibada
 backend/config/          # settings (UNFOLD: rangi, menyu ya Kiswahili), urls, dashboard.py (data ya ukurasa wa mwanzo)
 backend/templates/admin/ # index.html (dashibodi) na login.html (Kiswahili) zinazofunika za Unfold
 backend/apps/accounts/   # users, login, kurejesha nenosiri, kufuta akaunti (deletion.py, /account/delete/), Sera ya Faragha (legal.py → /faragha/ na /api/auth/privacy/), ensure_reviewer
-backend/apps/catalog/    # idara, series, maudhui, home sections, import ya JSON, seed ya sampuli, ukurasa wa Pakia audio, static/kesha (CSS + logo ya admin)
+backend/apps/catalog/    # idara, series, maudhui, home sections, Kuhusu Sisi (AboutPage + AboutService, /api/about/), import ya JSON, seed ya sampuli, ukurasa wa Pakia audio, static/kesha (CSS + logo ya admin)
 backend/apps/library/    # bookmarks, favourites, historia, streak
 backend/apps/subscriptions/ # plans, subscriptions, purchases, entitlements.py (nani anafungua nini)
 backend/apps/payments/   # transactions, gateways.py (sandbox + Pesapal), web.py + templates/payments + static/kesha/pay.css (ukurasa wa /lipia/)
@@ -62,7 +62,8 @@ mobile/lib/i18n/strings.dart # maneno yote ya UI (SW + EN)
 mobile/lib/theme/palette.dart # rangi na theme
 mobile/lib/widgets/      # common, art (picha/icons), live (data inayojisasisha), shell (header + menyu)
 mobile/lib/reminder/     # daraja la ukumbusho wa usiku (MethodChannel `kesha/reminder`)
-mobile/android/.../kotlin/ # MainActivity + Reminder.kt (AlarmManager + notification, bila plugin)
+mobile/lib/links/        # kufungua email, simu na WhatsApp (MethodChannel `kesha/links`)
+mobile/android/.../kotlin/ # MainActivity (channels reminder + links) + Reminder.kt (AlarmManager + notification, bila plugin)
 mobile/assets/           # fonts (Lora, Plus Jakarta Sans, Cinzel ya jina), images (splash_art = mchungaji + Biblia, HD)
 docs/                    # ARCHITECTURE, API, PAYMENTS, CONTENT_IMPORT, PLAY_STORE (majibu ya fomu zote za Play Console), screenshots
 ```
@@ -106,6 +107,7 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 - Hakuna mwezi kama alama (hata spinner yenye umbo la mwezi mchanga); msalaba ndio utambulisho, kwa sababu ni app ya Kikristo.
 - Kila APK inasainiwa kwa upload key moja ya kudumu, ili kusasisha bila kufuta app.
 - **Logo ni ya mteja na inatumika nzima** (badge ya duara: kitabu + KESHA LA USIKU + NA PASTOR MAKORE, `assets/images/logo.webp`) kwenye icon ya app, splash ya mfumo, menyu na Ingia. Usiikate wala kuibadilisha: mteja alilalamika ilipobaki kitabu pekee.
+- **Kuhusu Sisi** ni ukurasa mmoja tu (`AboutPage`, pk=1) unaohaririwa kwenye dashibodi (Maudhui → Kuhusu Sisi): picha, jina, cheo, andiko, hadithi, maono, huduma (inline, ikoni 10 za kuchagua) na mawasiliano, SW + EN. Maandishi ya sampuli yanawekwa na migration 0008; bila picha, app inaonyesha `assets/images/pastor.webp`. Sehemu tupu hazionekani. Email/simu/WhatsApp zinafunguliwa kwa Intent ya Kotlin (bila `url_launcher`); ikishindikana, zinanakiliwa.
 - Fonti ziko ndani ya app (OFL), ili zifanye kazi bila mtandao.
 
 ## 📐 Conventions
@@ -119,7 +121,7 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 ## ✅ Hali ilivyo sasa (toleo 0.8.0, ~65% ya Phase One kwa mteja)
 Imekamilika:
 - Backend: auth, kurejesha nenosiri, idara/series/maudhui, home sections, search, topics, library + streak, subscription engine, payments (sandbox kwa app + Pesapal kwenye ukurasa wa premium `/lipia/`, simu na kompyuta), audit log, import ya JSON kwenye admin, Supabase Storage, kupakia audio kwenye admin (preview, urefu wenyewe, kichujio "Ina audio"), kufuta akaunti (API + ukurasa wa wavuti kwa Google Play), dashibodi ya admin ya premium (usiku + dhahabu kila ukurasa, login ya kifahari yenye picha ya mchungaji, upau wa chini kama app kwenye simu, orodha kama kadi, Pakia audio ya hatua 3, fomu kwa vichupo, Kiswahili kote).
-- App: muonekano wa template kwenye screens zote, header + menyu ya pembeni, SW/EN, msomaji (cream/usiku, Aa), audio player ya background, offline cache, Shiriki kwa wanachama, splash ya HD "Neno ni Taa" yenye mchungaji na Zaburi 119:105, logo ya mteja (badge nzima) kwenye icon, splash ya mfumo, menyu na Ingia, ukumbusho wa kila usiku (muda unabadilika, SW/EN), Futa akaunti kwenye Akaunti na Mipangilio, skrini ya Uanachama (bila malipo ndani ya app), Sera ya Faragha ndani ya app (menyu, Akaunti, usajili). Toleo 0.8.0.
+- App: muonekano wa template kwenye screens zote, header + menyu ya pembeni, SW/EN, msomaji (cream/usiku, Aa), audio player ya background, offline cache, Shiriki kwa wanachama, splash ya HD "Neno ni Taa" yenye mchungaji na Zaburi 119:105, logo ya mteja (badge nzima) kwenye icon, splash ya mfumo, menyu na Ingia, ukumbusho wa kila usiku (muda unabadilika, SW/EN), Futa akaunti kwenye Akaunti na Mipangilio, skrini ya Uanachama (bila malipo ndani ya app), Sera ya Faragha ndani ya app (menyu, Akaunti, usajili), Kuhusu Sisi (picha ya mchungaji, hadithi, maono, huduma, mawasiliano; yote kutoka dashibodi). Toleo 0.8.0.
 - Deploy: Render (auto kutoka push), Codemagic (auto kupitia webhook), signing ya kudumu.
 - Maudhui: jumbe 8 za Kesha la Usiku (25 Nov – 2 Des) zimepakiwa; sampuli zimefutwa.
 
@@ -137,9 +139,9 @@ Inaendelea:
 
 ## 🎯 Hatua zinazofuata (kwa kipaumbele)
 1. Pesapal: mteja afungue akaunti ya Pesapal Business, funguo (consumer key/secret) ziwekwe kwenye Render, jaribio la sandbox, kisha `PESAPAL_ENV=live`. Kuamua jinsi wasomaji watajua kuhusu `/lipia/` (si ndani ya app).
-2. Ukurasa wa Kuhusu Sisi (picha ya mchungaji + maelezo kutoka kwa mteja); uamuzi wa `applicationId` kabla ya Play Store.
+2. Mteja ajaze Kuhusu Sisi kwenye dashibodi (maandishi kamili, mawasiliano, picha kubwa ya mchungaji); uamuzi wa `applicationId` kabla ya Play Store.
 3. Play Store: fuata `docs/PLAY_STORE.md` sehemu A (kazi za mtumiaji: applicationId, akaunti ya Play Console, vigezo vya LEGAL_* na REVIEWER_* kwenye Render, Brevo, video ya audio, picha za store), kisha pakia AAB kwenye Internal testing.
 4. Kuweka Supabase Storage na Brevo kwenye Render (lazima kabla ya kupakia audio); email za testers kwenye Codemagic.
 5. Kupakia maudhui (archive ya nyuma + idara zote) na audio (sauti ya mchungaji au Azure TTS).
 
-Ilisasishwa mwisho: 2026-12-07
+Ilisasishwa mwisho: 2026-12-08

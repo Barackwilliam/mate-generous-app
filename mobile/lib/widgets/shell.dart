@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../screens/about_screen.dart';
 import '../screens/account_screen.dart';
 import '../screens/auth_screen.dart';
 import '../screens/membership_screen.dart';
@@ -111,6 +112,7 @@ class AppDrawer extends StatelessWidget {
           Divider(color: p.border),
           item(Icons.workspace_premium_rounded, s.joinPremium, () => go(const MembershipScreen()),
               trailing: app.isMember ? Icon(Icons.check_circle_rounded, color: p.accentText) : null),
+          item(Icons.info_outline_rounded, s.aboutUs, () => go(const AboutScreen())),
           item(Icons.settings_rounded, s.accountSettings, () => go(const AccountScreen())),
           item(Icons.privacy_tip_outlined, s.privacyPolicy, () => go(const PrivacyScreen())),
           if (!app.isSignedIn) item(Icons.login_rounded, s.signInOrUp, () => go(const AuthScreen())),

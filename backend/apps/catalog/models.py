@@ -278,3 +278,70 @@ class HomeSection(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class AboutPage(models.Model):
+    """The "Kuhusu Sisi" page of the app. There is exactly one (pk=1), edited in the dashboard."""
+
+    photo = models.ImageField("Picha ya mchungaji", upload_to="about/", storage=public_storage, blank=True,
+                              help_text="Picha ya mraba inapendeza zaidi (angalau 600×600). Bila picha, app inaonyesha picha iliyo ndani yake.")
+    name = models.CharField("Jina", max_length=120, default="Pastor Makore")
+    role = models.CharField("Cheo", max_length=160, blank=True, default="Mwanzilishi wa Kesha la Usiku")
+    role_en = models.CharField("Cheo (English)", max_length=160, blank=True, default="Founder of Kesha la Usiku")
+    verse_text = models.TextField("Andiko", blank=True)
+    verse_text_en = models.TextField("Andiko (English)", blank=True)
+    verse_ref = models.CharField("Kitabu na mstari", max_length=80, blank=True, help_text="Mf. Zaburi 119:105")
+    verse_ref_en = models.CharField("Kitabu na mstari (English)", max_length=80, blank=True, help_text="Mf. Psalm 119:105")
+    story = models.TextField("Hadithi yetu", blank=True)
+    story_en = models.TextField("Hadithi yetu (English)", blank=True)
+    vision = models.TextField("Maono yetu", blank=True)
+    vision_en = models.TextField("Maono yetu (English)", blank=True)
+    email = models.EmailField("Barua pepe", blank=True)
+    phone = models.CharField("Namba ya simu", max_length=30, blank=True, help_text="Mf. +255 712 345 678")
+    whatsapp = models.CharField("Namba ya WhatsApp", max_length=30, blank=True, help_text="Mf. +255 712 345 678. Ikiwa sawa na ya simu, iandike tena.")
+    location = models.CharField("Mahali", max_length=160, blank=True)
+    location_en = models.CharField("Mahali (English)", max_length=160, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Kuhusu Sisi"
+        verbose_name_plural = "Kuhusu Sisi"
+
+    def __str__(self):
+        return "Kuhusu Sisi"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        return cls.objects.get_or_create(pk=1)[0]
+
+
+class AboutService(models.Model):
+    class Icon(models.TextChoices):
+        BOOK = "book", "Kitabu (ibada)"
+        MIC = "mic", "Kipaza sauti (mahubiri)"
+        FAMILY = "family", "Familia"
+        PRAYER = "prayer", "Mikono (maombi)"
+        CHURCH = "church", "Kanisa"
+        HEADPHONES = "headphones", "Sikiliza (audio)"
+        SCHOOL = "school", "Mafundisho"
+        HEART = "heart", "Moyo (ushauri)"
+        GROUPS = "groups", "Watu (jamii)"
+        EYE = "eye", "Jicho (unabii)"
+
+    about = models.ForeignKey(AboutPage, on_delete=models.CASCADE, related_name="services")
+    icon = models.CharField("Ikoni", max_length=20, choices=Icon.choices, default=Icon.BOOK)
+    title = models.CharField("Huduma", max_length=60)
+    title_en = models.CharField("Huduma (English)", max_length=60, blank=True)
+    order = models.PositiveIntegerField("Mpangilio", default=0)
+
+    class Meta:
+        verbose_name = "Huduma"
+        verbose_name_plural = "Tunachofanya"
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.title

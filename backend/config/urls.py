@@ -33,6 +33,7 @@ urlpatterns = [
     path("lipia/<str:reference>/hali/", pay.status, name="pay-status"),
     path("health/", lambda request: JsonResponse({"ok": True})),
     path("api/home/", catalog.HomeView.as_view(), name="home"),
+    path("api/about/", catalog.AboutView.as_view(), name="about"),
     path("api/share/<slug:slug>/", catalog.ShareLandingView.as_view(), name="share"),
     path("api/auth/", include("apps.accounts.urls")),
     path("api/library/", include("apps.library.urls")),

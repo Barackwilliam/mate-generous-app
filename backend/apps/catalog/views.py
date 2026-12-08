@@ -5,13 +5,14 @@ from django.utils import timezone
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.library.models import ReadingProgress, SavedItem
 from apps.subscriptions import entitlements
 
-from .models import Category, Content, HomeSection, PublishStatus, Series, Topic
+from .models import AboutPage, Category, Content, HomeSection, PublishStatus, Series, Topic
 from .serializers import (
     CategorySerializer,
     ContentCardSerializer,
@@ -226,3 +227,36 @@ class ShareLandingView(APIView):
             "app_link": f"mategenerous://content/{content.slug}",
         })
 
+
+
+class AboutView(APIView):
+    """The "Kuhusu Sisi" page, in the reader's language (English falls back to Swahili)."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        about = AboutPage.load()
+        en = request.query_params.get("lang") == "en"
+
+        def pick(field):
+            value = getattr(about, f"{field}_en") if en else ""
+            return (value or getattr(about, field) or "").strip() or None
+
+        return Response({
+            "photo": request.build_absolute_uri(about.photo.url) if about.photo else None,
+            "name": about.name.strip() or None,
+            "role": pick("role"),
+            "verse_text": pick("verse_text"),
+            "verse_ref": pick("verse_ref"),
+            "story": pick("story"),
+            "vision": pick("vision"),
+            "services": [
+                {"icon": s.icon, "title": (s.title_en if en and s.title_en else s.title)}
+                for s in about.services.all()
+            ],
+            "email": about.email or None,
+            "phone": about.phone.strip() or None,
+            "whatsapp": about.whatsapp.strip() or None,
+            "location": pick("location"),
+            "updated_at": about.updated_at,
+        })

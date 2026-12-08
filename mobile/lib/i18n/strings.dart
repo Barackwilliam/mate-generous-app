@@ -249,6 +249,16 @@ class S {
   String get privacyPolicy => _('Sera ya Faragha', 'Privacy policy');
   String get agreePrivacy => _('Kwa kujisajili, unakubali', 'By registering, you agree to the');
   String get linkCopied => _('Kiungo kimenakiliwa', 'Link copied');
+  String get aboutUs => _('Kuhusu Sisi', 'About us');
+  String get pastorBadge => _('MCHUNGAJI', 'PASTOR');
+  String get ourStory => _('Hadithi Yetu', 'Our Story');
+  String get ourVision => _('Maono Yetu', 'Our Vision');
+  String get whatWeDo => _('Tunachofanya', 'What We Do');
+  String get contactUs => _('Wasiliana Nasi', 'Contact Us');
+  String get phone => _('Simu', 'Phone');
+  String get whatsapp => _('WhatsApp', 'WhatsApp');
+  String get location => _('Mahali', 'Location');
+  String get copied => _('Imenakiliwa', 'Copied');
   String get joinNowArrow => _('Uanachama wangu', 'My membership');
   String get continueBtn => _('Endelea', 'Continue');
   String get signInToContinue => _('Ingia ili kuendelea', 'Sign in to continue');

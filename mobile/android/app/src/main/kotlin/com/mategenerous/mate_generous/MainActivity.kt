@@ -2,14 +2,18 @@ package com.mategenerous.mate_generous
 
 import android.Manifest
 import android.app.NotificationManager
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 // AudioServiceActivity lets audio keep playing with lock-screen controls.
-// The "kesha/reminder" channel sets the nightly reminder (Reminder.kt).
+// The "kesha/reminder" channel sets the nightly reminder (Reminder.kt);
+// "kesha/links" opens email, phone and WhatsApp links (About us).
 class MainActivity : AudioServiceActivity() {
     private var permissionResult: MethodChannel.Result? = null
 
@@ -46,6 +50,28 @@ class MainActivity : AudioServiceActivity() {
                 }
                 else -> result.notImplemented()
             }
+        }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "kesha/links").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "open" -> result.success(openLink(call.argument<String>("url") ?: ""))
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun openLink(url: String): Boolean {
+        val uri = Uri.parse(url)
+        val intent = when (uri.scheme) {
+            "tel" -> Intent(Intent.ACTION_DIAL, uri)
+            "mailto" -> Intent(Intent.ACTION_SENDTO, uri)
+            "https" -> Intent(Intent.ACTION_VIEW, uri)
+            else -> return false
+        }
+        return try {
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
         }
     }
 

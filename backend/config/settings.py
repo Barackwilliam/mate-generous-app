@@ -287,6 +287,7 @@ UNFOLD = {
                 _nav("Waandishi", "history_edu", "admin:catalog_author_changelist"),
                 _nav("Mada", "sell", "admin:catalog_topic_changelist"),
                 _nav("Mpangilio wa Home", "view_quilt", "admin:catalog_homesection_changelist"),
+                _nav("Kuhusu Sisi", "info", "admin:catalog_aboutpage_changelist"),
             ]},
             {"title": "Wasomaji na mapato", "separator": True, "items": [
                 _nav("Watumiaji", "group", "admin:accounts_user_changelist"),

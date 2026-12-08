@@ -14,7 +14,7 @@ from unfold.widgets import UnfoldAdminTextareaWidget
 
 from . import importer
 from .admin_audio import AUDIO_ACCEPT, AUDIO_EXTENSIONS, ContentAdminForm, audio_error, audio_fieldset_description, max_audio_mb
-from .models import Author, Category, Content, HomeSection, PublishStatus, Series, Topic
+from .models import AboutPage, AboutService, Author, Category, Content, HomeSection, PublishStatus, Series, Topic
 
 
 class StatusActionsMixin:
@@ -224,3 +224,45 @@ class ContentAdmin(StatusActionsMixin, ModelAdmin):
 class HomeSectionAdmin(ModelAdmin):
     list_display = ("title", "kind", "category", "limit", "order", "is_active")
     list_editable = ("order", "is_active", "limit")
+
+
+class AboutServiceInline(TabularInline):
+    model = AboutService
+    extra = 0
+    fields = ("icon", "title", "title_en", "order")
+    tab = True
+    verbose_name = "Huduma"
+    verbose_name_plural = "Tunachofanya"
+
+
+@admin.register(AboutPage)
+class AboutPageAdmin(ModelAdmin):
+    """One page only: the sidebar link opens it straight away for editing."""
+
+    inlines = [AboutServiceInline]
+    fieldsets = (
+        ("Mchungaji", {"classes": ["tab"], "fields": ("photo", "name", "role", "role_en")}),
+        ("Andiko", {"classes": ["tab"], "fields": ("verse_text", "verse_ref", "verse_text_en", "verse_ref_en")}),
+        ("Hadithi na maono", {"classes": ["tab"], "fields": ("story", "story_en", "vision", "vision_en")}),
+        ("Mawasiliano", {"classes": ["tab"], "description": "Sehemu ikiachwa wazi, haionekani kwenye app.",
+                         "fields": ("email", "phone", "whatsapp", "location", "location_en")}),
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        return redirect("admin:catalog_aboutpage_change", AboutPage.load().pk)
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        extra_context = {**(extra_context or {}), "title": "Kuhusu Sisi", "subtitle": None}
+        return super().change_view(request, object_id, form_url, extra_context)
+
+    def response_change(self, request, obj):
+        if "_continue" not in request.POST and "_addanother" not in request.POST:
+            self.message_user(request, "Kuhusu Sisi imehifadhiwa. Wasomaji wataiona wakifungua app.", messages.SUCCESS)
+            return redirect("admin:catalog_aboutpage_change", obj.pk)
+        return super().response_change(request, obj)

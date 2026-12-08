@@ -274,6 +274,8 @@ class ApiClient {
   Future<Map<String, dynamic>> privacy(String lang) async =>
       Map<String, dynamic>.from(await _get('auth/privacy/', query: {'lang': lang}));
 
+  Future<Map<String, dynamic>> about(String lang) async => Map<String, dynamic>.from(await _get('about/', query: {'lang': lang}));
+
   Future<Access> access() async => Access.fromJson(await _get('subscriptions/me/'));
 
   Future<ContentDetail> content(String slug) async => ContentDetail.fromJson(await _get('contents/$slug/'));

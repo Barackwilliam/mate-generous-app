@@ -7,8 +7,10 @@ import 'package:mate_generous/api/api_client.dart';
 import 'package:mate_generous/api/cache_store.dart';
 import 'package:mate_generous/audio/audio_controller.dart';
 import 'package:flutter/services.dart';
+import 'package:mate_generous/links/links.dart';
 import 'package:mate_generous/main.dart';
 import 'package:mate_generous/reminder/reminder.dart';
+import 'package:mate_generous/screens/about_screen.dart';
 import 'package:mate_generous/screens/account_screen.dart';
 import 'package:mate_generous/screens/auth_screen.dart';
 import 'package:mate_generous/screens/membership_screen.dart';
@@ -70,6 +72,13 @@ final routes = <String, Object>{
   '/api/contents/funge/': detail('funge', 'Nuru Gizani', access: 'premium', locked: true),
   '/api/auth/privacy/': {'lang': 'sw', 'updated': '2026-12-07', 'url': 'https://api.test/faragha/',
       'html': '<p>Sera hii inaeleza...</p><h2>Tunachokusanya</h2><ul><li>Akaunti</li></ul>'},
+  '/api/about/': {
+    'photo': null, 'name': 'Pastor Makore', 'role': 'Mwanzilishi wa Kesha la Usiku',
+    'verse_text': 'Neno lako ni taa ya miguu yangu', 'verse_ref': 'Zaburi 119:105',
+    'story': 'Kesha la Usiku lilianza kama kikundi kidogo cha maombi.', 'vision': 'Kila familia na Neno la Mungu.',
+    'services': [{'icon': 'book', 'title': 'Ibada ya kila usiku'}, {'icon': 'unknown', 'title': 'Maombi'}],
+    'email': 'info@kesha.example', 'phone': null, 'whatsapp': '0712 000 111', 'location': 'Dar es Salaam',
+  },
   '/api/subscriptions/plans/': [
     {'id': 1, 'name': 'Mwezi 1', 'tier': 'standard', 'duration_days': 30, 'price': '5000'},
     {'id': 2, 'name': 'Mwaka 1', 'tier': 'standard', 'duration_days': 365, 'price': '0'},
@@ -237,6 +246,55 @@ void main() {
     expect(find.textContaining('Tunachokusanya', findRichText: true), findsOneWidget);
   });
 
+  testWidgets('about us: pastor, story, services and contacts from the dashboard; menu opens it', (tester) async {
+    tallPhone(tester);
+    final state = await appState();
+    await tester.pumpWidget(wrap(state, const MateGenerousApp()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Menyu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kuhusu Sisi'));
+    await tester.pumpAndSettle();
+    expect(find.text('PASTOR MAKORE'), findsOneWidget);
+    expect(find.text('MCHUNGAJI'), findsOneWidget);
+    expect(find.text('ZABURI 119:105'), findsOneWidget);
+    expect(find.text('Hadithi Yetu'), findsOneWidget);
+    expect(find.text('Ibada ya kila usiku'), findsOneWidget);
+    expect(find.text('Maombi'), findsOneWidget); // unknown icon still shows
+    expect(find.text('info@kesha.example'), findsOneWidget);
+    expect(find.text('Simu'), findsNothing); // empty contacts are hidden
+    // No app opens it here: the address is copied instead.
+    final opened = <String>[];
+    String? clip;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('kesha/links'), (call) async {
+      opened.add((call.arguments as Map)['url'] as String);
+      return false;
+    });
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') clip = (call.arguments as Map)['text'] as String;
+      return null;
+    });
+    addTearDown(() {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('kesha/links'), null);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+    await tester.ensureVisible(find.text('info@kesha.example'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('info@kesha.example'));
+    await tester.pumpAndSettle();
+    expect(opened, ['mailto:info@kesha.example']);
+    expect(clip, 'info@kesha.example');
+    expect(find.text('Imenakiliwa: info@kesha.example'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('links: phone, email and WhatsApp numbers become the right links', () {
+    expect(Links.whatsapp('0712 000 111'), 'https://wa.me/255712000111');
+    expect(Links.whatsapp('+255 712 000 111'), 'https://wa.me/255712000111');
+    expect(Links.phone('+255 712 000 111'), 'tel:+255712000111');
+    expect(Links.email('a@b.co'), 'mailto:a@b.co');
+  });
+
   testWidgets('light theme renders the reader on cream paper', (tester) async {
     tallPhone(tester);
     final state = await appState();
@@ -262,6 +320,7 @@ void main() {
         const ReaderScreen(slug: 'funge'),
         const MembershipScreen(),
         const PrivacyScreen(),
+        const AboutScreen(),
         const AuthScreen(),
         const AccountScreen(),
       ]) {
