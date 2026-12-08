@@ -93,7 +93,7 @@ class AppDrawer extends StatelessWidget {
       child: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 20), children: [
           Row(children: [
-            Image.asset(Img.logoIcon, width: 58, height: 58, filterQuality: FilterQuality.high),
+            Image.asset(Img.logo, width: 84, height: 84, filterQuality: FilterQuality.high),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -105,6 +105,7 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 - Kufuta akaunti hakufuti kumbukumbu za malipo (sheria ya kodi/ukaguzi): data binafsi na library zinafutwa, akaunti inazimwa, namba ya simu kwenye malipo inafichwa, na AuditLog inaandikwa.
 - Hakuna mwezi kama alama (hata spinner yenye umbo la mwezi mchanga); msalaba ndio utambulisho, kwa sababu ni app ya Kikristo.
 - Kila APK inasainiwa kwa upload key moja ya kudumu, ili kusasisha bila kufuta app.
+- **Logo ni ya mteja na inatumika nzima** (badge ya duara: kitabu + KESHA LA USIKU + NA PASTOR MAKORE, `assets/images/logo.webp`) kwenye icon ya app, splash ya mfumo, menyu na Ingia. Usiikate wala kuibadilisha: mteja alilalamika ilipobaki kitabu pekee.
 - Fonti ziko ndani ya app (OFL), ili zifanye kazi bila mtandao.
 
 ## 📐 Conventions
@@ -118,7 +119,7 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 ## ✅ Hali ilivyo sasa (toleo 0.8.0, ~65% ya Phase One kwa mteja)
 Imekamilika:
 - Backend: auth, kurejesha nenosiri, idara/series/maudhui, home sections, search, topics, library + streak, subscription engine, payments (sandbox kwa app + Pesapal kwenye ukurasa wa premium `/lipia/`, simu na kompyuta), audit log, import ya JSON kwenye admin, Supabase Storage, kupakia audio kwenye admin (preview, urefu wenyewe, kichujio "Ina audio"), kufuta akaunti (API + ukurasa wa wavuti kwa Google Play), dashibodi ya admin ya premium (usiku + dhahabu kila ukurasa, login ya kifahari yenye picha ya mchungaji, upau wa chini kama app kwenye simu, orodha kama kadi, Pakia audio ya hatua 3, fomu kwa vichupo, Kiswahili kote).
-- App: muonekano wa template kwenye screens zote, header + menyu ya pembeni, SW/EN, msomaji (cream/usiku, Aa), audio player ya background, offline cache, Shiriki kwa wanachama, splash ya HD "Neno ni Taa" yenye mchungaji na Zaburi 119:105, logo mpya + adaptive icon, ukumbusho wa kila usiku (muda unabadilika, SW/EN), Futa akaunti kwenye Akaunti na Mipangilio, skrini ya Uanachama (bila malipo ndani ya app), Sera ya Faragha ndani ya app (menyu, Akaunti, usajili). Toleo 0.8.0.
+- App: muonekano wa template kwenye screens zote, header + menyu ya pembeni, SW/EN, msomaji (cream/usiku, Aa), audio player ya background, offline cache, Shiriki kwa wanachama, splash ya HD "Neno ni Taa" yenye mchungaji na Zaburi 119:105, logo ya mteja (badge nzima) kwenye icon, splash ya mfumo, menyu na Ingia, ukumbusho wa kila usiku (muda unabadilika, SW/EN), Futa akaunti kwenye Akaunti na Mipangilio, skrini ya Uanachama (bila malipo ndani ya app), Sera ya Faragha ndani ya app (menyu, Akaunti, usajili). Toleo 0.8.0.
 - Deploy: Render (auto kutoka push), Codemagic (auto kupitia webhook), signing ya kudumu.
 - Maudhui: jumbe 8 za Kesha la Usiku (25 Nov – 2 Des) zimepakiwa; sampuli zimefutwa.
 

@@ -188,7 +188,6 @@ class Img {
   static const premium = 'assets/images/premium_badge.webp';
   static const prayerIcon = 'assets/images/icon_prayer.webp';
   static const logo = 'assets/images/logo.webp';
-  static const logoIcon = 'assets/images/logo_icon.webp';
   static const splashArt = 'assets/images/splash_art.webp';
 }
 
