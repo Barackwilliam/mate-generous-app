@@ -79,7 +79,7 @@ python manage.py import_content faili.json [--replace-samples] [--dry-run] [--if
 cd mobile && flutter pub get
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 flutter analyze && flutter test
-flutter build apk --release --dart-define=API_BASE_URL=https://mate-generous-api.onrender.com
+flutter build apk --release --dart-define=API_BASE_URL=https://kesha-la-usiku.onrender.com
 ```
 
 ## 🔑 Environment variables
@@ -124,7 +124,7 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 Imekamilika:
 - Backend: auth, kurejesha nenosiri, idara/series/maudhui, home sections, search, topics, library + streak, subscription engine, payments (sandbox kwa app + Pesapal kwenye ukurasa wa premium `/lipia/`, simu na kompyuta), audit log, import ya JSON kwenye admin, Supabase Storage, kupakia audio kwenye admin (preview, urefu wenyewe, kichujio "Ina audio"), kufuta akaunti (API + ukurasa wa wavuti kwa Google Play), dashibodi ya admin ya premium (usiku + dhahabu kila ukurasa, login ya kifahari yenye picha ya mchungaji, upau wa chini kama app kwenye simu, orodha kama kadi, Pakia audio ya hatua 3, fomu kwa vichupo, Kiswahili kote).
 - App: muonekano wa template kwenye screens zote, header + menyu ya pembeni, SW/EN, msomaji (cream/usiku, Aa), audio player ya background, offline cache, Shiriki kwa wanachama, splash ya HD "Neno ni Taa" yenye mchungaji na Zaburi 119:105, logo ya mteja (badge nzima) kwenye icon, splash ya mfumo, menyu na Ingia, ukumbusho wa kila usiku (muda unabadilika, SW/EN), Futa akaunti kwenye Akaunti na Mipangilio, skrini ya Uanachama (bila malipo ndani ya app), Sera ya Faragha ndani ya app (menyu, Akaunti, usajili), Kuhusu Sisi (picha ya mchungaji, hadithi, maono, huduma, mawasiliano; yote kutoka dashibodi). Toleo 0.8.0.
-- Deploy: Render (auto kutoka push), Codemagic (auto kupitia webhook), signing ya kudumu. Kuhamia Render na Supabase mpya kunaendelea (code iko tayari; anwani mpya ikipatikana, ibadilishwe kwenye `codemagic.yaml`).
+- Deploy: Render (auto kutoka push), Codemagic (auto kupitia webhook), signing ya kudumu. Server imehamia Render + Supabase mpya: `https://kesha-la-usiku.onrender.com` (APK zinazojengwa sasa zinaelekea huko).
 - Maudhui: jumbe 8 za Kesha la Usiku (25 Nov – 2 Des) zimepakiwa; sampuli zimefutwa.
 
 Inaendelea:
@@ -140,11 +140,11 @@ Inaendelea:
 - Maandiko ya Biblia kutoka ChatGPT yanaweza yasilingane na SUV; yakaguliwe kabla ya kuchapisha.
 
 ## 🎯 Hatua zinazofuata (kwa kipaumbele)
-0. Kuhamia akaunti mpya: Supabase mpya (session pooler + buckets `media-public`/`media-private` + funguo za S3) → Render mpya kwa Blueprint → anwani mpya kwenye `codemagic.yaml` (`API_BASE_URL`) na UptimeRobot → APK mpya. Kisha audio 7 (maandishi + kupakia).
+0. Baada ya kuhamia: UptimeRobot ielekee `kesha-la-usiku.onrender.com/health/`, sakinisha APK mpya, pakia series "Biblia kwa Sauti" (JSON + audio 6 za majaribio; zibadilishwe na za management kabla ya Play Store).
 1. Pesapal: mteja afungue akaunti ya Pesapal Business, funguo (consumer key/secret) ziwekwe kwenye Render, jaribio la sandbox, kisha `PESAPAL_ENV=live`. Kuamua jinsi wasomaji watajua kuhusu `/lipia/` (si ndani ya app).
 2. Mteja ajaze Kuhusu Sisi kwenye dashibodi (maandishi kamili, mawasiliano, picha kubwa ya mchungaji); uamuzi wa `applicationId` kabla ya Play Store.
 3. Play Store: fuata `docs/PLAY_STORE.md` sehemu A (kazi za mtumiaji: applicationId, akaunti ya Play Console, vigezo vya LEGAL_* na REVIEWER_* kwenye Render, Brevo, video ya audio, picha za store), kisha pakia AAB kwenye Internal testing.
 4. Kuweka Supabase Storage na Brevo kwenye Render (lazima kabla ya kupakia audio); email za testers kwenye Codemagic.
 5. Kupakia maudhui (archive ya nyuma + idara zote) na audio (sauti ya mchungaji au Azure TTS).
 
-Ilisasishwa mwisho: 2026-12-08
+Ilisasishwa mwisho: 2026-12-09

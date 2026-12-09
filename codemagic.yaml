@@ -26,7 +26,7 @@ workflows:
         - android_signing  # CM_KEYSTORE (base64), CM_KEYSTORE_PASSWORD, CM_KEY_ALIAS, CM_KEY_PASSWORD
       vars:
         # The deployed staging backend (see render.yaml). Change it here if the URL differs.
-        API_BASE_URL: https://mate-generous-api.onrender.com
+        API_BASE_URL: https://kesha-la-usiku.onrender.com
     scripts:
       - name: Get packages
         working_directory: mobile
