@@ -61,6 +61,7 @@ mobile/lib/api/          # ApiClient (offline-first cache), models
 mobile/lib/i18n/strings.dart # maneno yote ya UI (SW + EN)
 mobile/lib/theme/palette.dart # rangi na theme
 mobile/lib/widgets/      # common, art (picha/icons), live (data inayojisasisha), shell (header + menyu)
+mobile/lib/audio/        # AudioController (player) + AudioStore (audio zilizohifadhiwa kwenye simu)
 mobile/lib/reminder/     # daraja la ukumbusho wa usiku (MethodChannel `kesha/reminder`)
 mobile/lib/links/        # kufungua email, simu na WhatsApp (MethodChannel `kesha/links`)
 mobile/android/.../kotlin/ # MainActivity (channels reminder + links) + Reminder.kt (AlarmManager + notification, bila plugin)
@@ -111,6 +112,8 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 - **Kuhusu Sisi** ni ukurasa mmoja tu (`AboutPage`, pk=1) unaohaririwa kwenye dashibodi (Maudhui → Kuhusu Sisi): picha, jina, cheo, andiko, hadithi, maono, huduma (inline, ikoni 10 za kuchagua) na mawasiliano, SW + EN. Maandishi ya sampuli yanawekwa na migration 0008; bila picha, app inaonyesha `assets/images/pastor.webp`. Sehemu tupu hazionekani. Email/simu/WhatsApp zinafunguliwa kwa Intent ya Kotlin (bila `url_launcher`); ikishindikana, zinanakiliwa.
 - **Deploy kwenye database mpya:** migrations zinaweka idara, plans, Home na Kuhusu Sisi; `import_content --if-empty content/kesha-1.json` inaweka jumbe 8 mara ya kwanza tu (deploy zinazofuata haziguse maudhui). `seed_sample_content` haitumiki tena kwenye deploy, na `--once` yake haifanyi kitu kama kuna maudhui yoyote, ili sampuli zisirudi. Anwani ya server inatoka `RENDER_EXTERNAL_HOSTNAME`, kwa hiyo kuhamia akaunti/huduma nyingine ya Render hakuhitaji kubadilisha settings.
 - Fonti ziko ndani ya app (OFL), ili zifanye kazi bila mtandao.
+- **Audio offline:** `AudioStore` inapakua audio **10 za karibuni** ambazo mtumiaji ana ruhusa nazo (zilizofungwa hazipakuliwi) baada ya kila sync (kufungua app, kurudi kwenye app, kuvuta Sikiliza); nyingine zinahifadhiwa zikichezwa mara ya kwanza. Faili ziko `appSupport/audio/<slug>.audio`; player inacheza faili la simu kwanza. Hakuna data na hakuna mtandao → "Washa intaneti" (`ErrorRetry`); Sikiliza inaonyesha zinazopakuliwa / zinazosubiri mtandao. Kikomo cha 10 ni kwa ajili ya nafasi ya simu (uamuzi wa mteja).
+- APK za majaribio zinajengwa `--split-per-abi` (~20 MB kila moja badala ya ~60 MB); simu nyingi zinatumia `app-arm64-v8a-release.apk`. Play Store inatumia AAB, ambayo Google inaigawa yenyewe.
 
 ## 📐 Conventions
 - Naming: Python `snake_case`; Dart `camelCase` kwa variables, `PascalCase` kwa classes/widgets.
@@ -123,7 +126,7 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 ## ✅ Hali ilivyo sasa (toleo 0.8.0, ~65% ya Phase One kwa mteja)
 Imekamilika:
 - Backend: auth, kurejesha nenosiri, idara/series/maudhui, home sections, search, topics, library + streak, subscription engine, payments (sandbox kwa app + Pesapal kwenye ukurasa wa premium `/lipia/`, simu na kompyuta), audit log, import ya JSON kwenye admin, Supabase Storage, kupakia audio kwenye admin (preview, urefu wenyewe, kichujio "Ina audio"), kufuta akaunti (API + ukurasa wa wavuti kwa Google Play), dashibodi ya admin ya premium (usiku + dhahabu kila ukurasa, login ya kifahari yenye picha ya mchungaji, upau wa chini kama app kwenye simu, orodha kama kadi, Pakia audio ya hatua 3, fomu kwa vichupo, Kiswahili kote).
-- App: muonekano wa template kwenye screens zote, header + menyu ya pembeni, SW/EN, msomaji (cream/usiku, Aa), audio player ya background, offline cache, Shiriki kwa wanachama, splash ya HD "Neno ni Taa" yenye mchungaji na Zaburi 119:105, logo ya mteja (badge nzima) kwenye icon, splash ya mfumo, menyu na Ingia, ukumbusho wa kila usiku (muda unabadilika, SW/EN), Futa akaunti kwenye Akaunti na Mipangilio, skrini ya Uanachama (bila malipo ndani ya app), Sera ya Faragha ndani ya app (menyu, Akaunti, usajili), Kuhusu Sisi (picha ya mchungaji, hadithi, maono, huduma, mawasiliano; yote kutoka dashibodi). Toleo 0.8.0.
+- App: muonekano wa template kwenye screens zote, header + menyu ya pembeni, SW/EN, msomaji (cream/usiku, Aa), audio player ya background, offline cache, Shiriki kwa wanachama, splash ya HD "Neno ni Taa" yenye mchungaji na Zaburi 119:105, logo ya mteja (badge nzima) kwenye icon, splash ya mfumo, menyu na Ingia, ukumbusho wa kila usiku (muda unabadilika, SW/EN), Futa akaunti kwenye Akaunti na Mipangilio, skrini ya Uanachama (bila malipo ndani ya app), Sera ya Faragha ndani ya app (menyu, Akaunti, usajili), Kuhusu Sisi (picha ya mchungaji, hadithi, maono, huduma, mawasiliano; yote kutoka dashibodi), audio 10 za karibuni zinapakuliwa zenyewe na kucheza bila mtandao. Toleo 0.8.0.
 - Deploy: Render (auto kutoka push), Codemagic (auto kupitia webhook), signing ya kudumu. Server imehamia Render + Supabase mpya: `https://kesha-la-usiku.onrender.com` (APK zinazojengwa sasa zinaelekea huko).
 - Maudhui: jumbe 8 za Kesha la Usiku (25 Nov – 2 Des) zimepakiwa; sampuli zimefutwa.
 
@@ -131,6 +134,7 @@ Inaendelea:
 - Maudhui zaidi kutoka ChatGPT (lengo ~250), na audio.
 
 ## 🐛 Bugs zinazojulikana
+- APK za split zina versionCode kubwa (ABI × 1000 + build): mtu aliyesakinisha APK ya majaribio atahitaji kuifuta kabla ya kusakinisha kutoka Play Store.
 - App kwenye simu haijisasishi yenyewe: Codemagic inajenga APK, lakini lazima ipakuliwe na kusakinishwa kwa mkono; email ya testers kwenye `codemagic.yaml` bado ni `tester@example.com`.
 - Picha za idara zimekatwa kutoka kolaji (resolution ndogo); picha ya mchungaji ni ndogo (iliboreshwa kwa upscale), ya asili kubwa ingesaidia.
 - Jina "NA PASTOR MAKORE" kwenye splash na mwandishi "Mch. Mate Generous" kwenye maudhui bado hayajathibitishwa na mteja.

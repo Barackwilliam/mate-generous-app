@@ -114,6 +114,18 @@ class S {
   String get audioMessages => _('Jumbe za kusikiliza', 'Audio messages');
   String get noAudio => _('Jumbe za sauti zitaonekana hapa zikiwekwa.', 'Audio messages will appear here once added.');
   String get audioFailed => _('Imeshindikana kucheza sauti.', 'Could not play the audio.');
+  String get audioNeedsNet => _('Audio hii bado haijapakuliwa. Washa intaneti ili uisikilize.',
+      'This audio is not downloaded yet. Turn on the internet to listen.');
+  String get savedOnPhone => _('Iko kwenye simu', 'On your phone');
+  String audioDownloading(int left) => _('Inapakua audio $left ili uzisikilize hata bila mtandao…',
+      'Downloading $left audio so you can listen offline…');
+  String audioMissingOffline(int n) => _(
+      n == 1 ? 'Audio 1 bado haijapakuliwa. Washa intaneti ili ipakuliwe.' : 'Audio $n bado hazijapakuliwa. Washa intaneti ili zipakuliwe.',
+      n == 1 ? '1 audio is not downloaded yet. Turn on the internet to download it.' : '$n audio are not downloaded yet. Turn on the internet to download them.');
+  String get turnOnInternet => _('Washa intaneti', 'Turn on the internet');
+  String get firstDownloadNeedsNet => _(
+      'App inahitaji intaneti ili kupakua jumbe na audio. Zikishapakuliwa, utasoma na kusikiliza hata bila mtandao.',
+      'The app needs the internet to download messages and audio. Once downloaded, you can read and listen offline.');
 
   // Library
   String get myLibrary => _('Maktaba Yangu', 'My Library');

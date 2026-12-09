@@ -6,19 +6,29 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
+import 'audio_store.dart';
 
 /// One player for the whole app: keeps playing in the background with
 /// lock-screen and notification controls (just_audio_background), and
 /// remembers where the listener stopped.
 class AudioController extends ChangeNotifier {
-  AudioController(this.api, {AudioPlayer Function()? playerFactory}) : _factory = playerFactory ?? AudioPlayer.new;
+  AudioController(this.api, {AudioPlayer Function()? playerFactory, AudioStore? store})
+      : _factory = playerFactory ?? AudioPlayer.new,
+        store = store ?? AudioStore(api) {
+    this.store.addListener(notifyListeners);
+    unawaited(this.store.init());
+  }
 
   final ApiClient api;
+
+  /// Audio saved on the phone, so it plays offline.
+  final AudioStore store;
   final AudioPlayer Function() _factory;
   AudioPlayer? _player;
   ContentDetail? current;
   bool loading = false;
-  String? error;
+  /// Why the last play failed (an [ApiException] 'offline' when there is no network).
+  Object? error;
   Timer? _saveTimer;
   final _subs = <StreamSubscription>[];
 
@@ -51,26 +61,29 @@ class AudioController extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final url = await api.audioUrl(item.slug);
-      await player.setAudioSource(
-        AudioSource.uri(
-          Uri.parse(url),
-          tag: MediaItem(
-            id: item.slug,
-            title: item.title,
-            artist: item.authorName ?? 'Kesha la Usiku',
-            album: item.seriesTitle ?? item.category.name,
-            duration: item.audioSeconds == null ? null : Duration(seconds: item.audioSeconds!),
-          ),
-        ),
-        initialPosition: Duration(seconds: item.audioPosition),
+      final tag = MediaItem(
+        id: item.slug,
+        title: item.title,
+        artist: item.authorName ?? 'Kesha la Usiku',
+        album: item.seriesTitle ?? item.category.name,
+        duration: item.audioSeconds == null ? null : Duration(seconds: item.audioSeconds!),
       );
+      // Saved on the phone: play it from there, no network needed.
+      final saved = await store.file(item.slug);
+      final AudioSource source;
+      if (saved != null) {
+        source = AudioSource.file(saved.path, tag: tag);
+      } else {
+        source = AudioSource.uri(Uri.parse(await api.audioUrl(item.slug)), tag: tag);
+        unawaited(store.download(item.slug)); // keep it for next time
+      }
+      await player.setAudioSource(source, initialPosition: Duration(seconds: item.audioPosition));
       loading = false;
       notifyListeners();
       await player.play();
     } catch (e) {
       loading = false;
-      error = e.toString();
+      error = e;
       notifyListeners();
     }
   }
@@ -115,6 +128,8 @@ class AudioController extends ChangeNotifier {
       s.cancel();
     }
     _player?.dispose();
+    store.removeListener(notifyListeners);
+    store.dispose();
     super.dispose();
   }
 }

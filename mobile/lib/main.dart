@@ -67,15 +67,21 @@ class _RootShellState extends State<RootShell> {
   void initState() {
     super.initState();
     // Let the home screen appear first, then ask once for notification permission.
+    // Back in the app (maybe after turning the internet on): fetch what is new or missing.
+    _life = AppLifecycleListener(onResume: () {
+      if (mounted) context.read<AppState>().syncInBackground();
+    });
     _askLater = Timer(const Duration(seconds: 2), () {
       if (mounted) context.read<AppState>().askReminderPermissionOnce();
     });
   }
 
   Timer? _askLater;
+  AppLifecycleListener? _life;
 
   @override
   void dispose() {
+    _life?.dispose();
     _askLater?.cancel();
     super.dispose();
   }

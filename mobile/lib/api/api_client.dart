@@ -35,6 +35,12 @@ class ApiClient {
   /// Ticks whenever a background refresh brought newer data.
   final revision = ValueNotifier<int>(0);
 
+  /// Ticks when a background sync ([prefetch]) has finished, even partly.
+  final synced = ValueNotifier<int>(0);
+
+  /// Set when a sync saved something the phone did not have at all.
+  bool _gotNew = false;
+
   /// Don't ask the server again for the same thing within this window.
   static const _fresh = Duration(seconds: 45);
   final _lastAsked = <String, DateTime>{};
@@ -95,6 +101,7 @@ class ApiClient {
         final text = jsonEncode(data);
         final old = await _cache.read(key);
         await _cache.write(key, text);
+        if (old == null) _gotNew = true;
         if (old != null && old != text) revision.value++;
         return data;
       } finally {
@@ -120,6 +127,17 @@ class ApiClient {
   /// Download what a reader needs so the app opens instantly next time and
   /// works offline: home, departments, plans and the latest messages in full.
   Future<void> prefetch({int pages = 3}) async {
+    _gotNew = false;
+    try {
+      await _prefetch(pages);
+    } finally {
+      // Screens still showing "turn on the internet" load what just arrived.
+      if (_gotNew) revision.value++;
+      synced.value++;
+    }
+  }
+
+  Future<void> _prefetch(int pages) async {
     Future<void> quiet(Future<dynamic> Function() f) async {
       try {
         await f();

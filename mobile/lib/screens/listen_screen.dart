@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../api/models.dart';
 import '../audio/audio_controller.dart';
+import '../audio/audio_store.dart';
 import '../state/app_state.dart';
 import '../theme/palette.dart';
 import '../widgets/art.dart';
@@ -63,7 +66,8 @@ class ListenScreen extends StatelessWidget {
                 if (audio.error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text(s.audioFailed, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                    child: Text(isOffline(audio.error!) ? s.audioNeedsNet : s.audioFailed,
+                        textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                   ),
                 const SizedBox(height: 14),
                 Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: _Progress(audio: audio)),
@@ -253,7 +257,10 @@ class ListenTab extends StatelessWidget {
             load: () => api.contents(audioOnly: true),
             builder: (context, items, reload) => RefreshIndicator(
               color: p.accent,
-              onRefresh: reload,
+              onRefresh: () async {
+                await reload();
+                unawaited(audio.store.syncLatest()); // network back: fetch what is missing
+              },
               child: ListView(padding: const EdgeInsets.only(bottom: 120), children: [
                 const AppTopBar(),
                 Padding(
@@ -287,13 +294,21 @@ class ListenTab extends StatelessWidget {
                     ),
                   ),
                 SectionHeader(title: s.audioMessages),
+                _DownloadNote(store: audio.store),
                 if (items.isEmpty)
                   EmptyState(message: s.noAudio, icon: const Icon(Icons.headphones_rounded))
                 else
                   for (final item in items)
-                    ContentRow(
+                    Opacity(
+                      // Offline and not saved yet: it cannot play now.
+                      opacity: audio.store.offline && !audio.store.has(item.slug) && !item.isLocked ? 0.5 : 1,
+                      child: ContentRow(
                       item: item,
-                      subtitle: [item.category.label(s.en), item.audioLength].whereType<String>().join(' · '),
+                      subtitle: [
+                        item.category.label(s.en),
+                        item.audioLength,
+                        if (audio.store.has(item.slug)) '✓ ${s.savedOnPhone}',
+                      ].whereType<String>().join(' · '),
                       trailing: item.isLocked
                           ? Icon(Icons.lock_rounded, color: p.muted, size: 20)
                           : IconButton(
@@ -304,11 +319,51 @@ class ListenTab extends StatelessWidget {
                                 if (context.mounted) push(context, const ListenScreen());
                               },
                             ),
-                    ),
+                    )),
               ]),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Says when audio is still downloading, or waits for the internet.
+class _DownloadNote extends StatelessWidget {
+  const _DownloadNote({required this.store});
+  final AudioStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    final p = context.pal;
+    final missing = store.missing;
+    final String text;
+    final IconData icon;
+    if (store.offline && missing > 0) {
+      text = s.audioMissingOffline(missing);
+      icon = Icons.wifi_off_rounded;
+    } else if (store.pending > 0) {
+      text = s.audioDownloading(store.pending);
+      icon = Icons.download_rounded;
+    } else {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: p.surfaceHi,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: p.accent.withValues(alpha: 0.6)),
+        ),
+        child: Row(children: [
+          Icon(icon, color: p.accentText, size: 22),
+          const SizedBox(width: 12),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.35))),
+        ]),
       ),
     );
   }

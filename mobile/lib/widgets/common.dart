@@ -564,7 +564,8 @@ class ErrorRetry extends StatelessWidget {
         child: StateCard(
           image: Img.offline,
           icon: const Icon(Icons.wifi_off_rounded),
-          title: isOffline(error) ? s.offline : errorText(s, error),
+          title: isOffline(error) ? s.turnOnInternet : errorText(s, error),
+          subtitle: isOffline(error) ? s.firstDownloadNeedsNet : null,
           action: s.retry,
           onAction: onRetry,
         ),
