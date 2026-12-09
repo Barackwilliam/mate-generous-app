@@ -221,7 +221,7 @@ html:not(.dark) .kd-action .material-symbols-outlined { color: var(--kd-violet);
 }
 .kd-btn:hover { filter: brightness(1.08); }
 .kd-btn .material-symbols-outlined { font-size: 18px; }
-.kd-btn-gold { background: var(--kd-gold-grad); color: #1b1440 !important; box-shadow: 0 10px 22px -10px rgba(245, 166, 35, .9); }
+.kd-btn-gold, button.kd-btn-gold, .kd-btn.kd-btn-gold[type=submit] { background: var(--kd-gold-grad) !important; color: #1b1440 !important; box-shadow: 0 10px 22px -10px rgba(245, 166, 35, .9); }
 .kd-btn-ghost { background: transparent; color: var(--kd-text) !important; border: 1px solid var(--kd-line); box-shadow: none; }
 .kd-btn-ghost:hover { background: var(--kd-soft); }
 
