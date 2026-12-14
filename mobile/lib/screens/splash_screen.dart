@@ -32,7 +32,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    precacheImage(const AssetImage(Img.splashArt), context);
+    precacheImage(const AssetImage(Img.logo), context);
   }
 
   @override
@@ -87,27 +87,6 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
             RepaintBoundary(
               child: CustomPaint(painter: _Stars(_loop), size: Size.infinite),
             ),
-            // Warm light behind the Bible, breathing slowly.
-            Positioned(
-              left: w / 2 - artW * 0.6,
-              width: artW * 1.2,
-              top: h - bottom - artH * 0.45,
-              height: artH * 0.55,
-              child: AnimatedBuilder(
-                animation: _loop,
-                builder: (_, _) {
-                  final pulse = 0.75 + 0.25 * math.sin(_loop.value * 2 * math.pi);
-                  return Opacity(
-                    opacity: art.value * pulse,
-                    child: const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: RadialGradient(colors: [Color(0x66FFC46B), Color(0x00FFC46B)]),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
             Positioned(
               left: (w - artW) / 2,
               width: artW,
@@ -118,7 +97,8 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                 child: ScaleTransition(
                   scale: Tween(begin: 1.06, end: 1.0).animate(art),
                   alignment: Alignment.bottomCenter,
-                  child: Image.asset(Img.splashArt, fit: BoxFit.contain, filterQuality: FilterQuality.high),
+                  // The client's own logo (the AI picture of the pastor was removed, Dec 2026).
+                  child: Center(child: Image.asset(Img.logo, width: math.min(artW * 0.8, 260), filterQuality: FilterQuality.high)),
                 ),
               ),
             ),
@@ -176,11 +156,11 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
 }
 
 class _Sky {
-  static const top = Color(0xFF070A26);
+  static const top = Color(0xFF13294A);
   static const gradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [top, Color(0xFF0E1240), Color(0xFF1A1440), Color(0xFF0A0B24)],
+    colors: [top, Color(0xFF183252), Color(0xFF1C3A60), Color(0xFF13294A)],
     stops: [0.0, 0.4, 0.75, 1.0],
   );
 }

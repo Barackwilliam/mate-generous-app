@@ -102,34 +102,28 @@ class _RootShellState extends State<RootShell> {
       const LibraryScreen(),
     ];
     final items = [
-      (s.home, Icons.home_outlined, Icons.home_rounded),
-      (s.explore, Icons.grid_view_outlined, Icons.grid_view_rounded),
-      (s.listen, Icons.headphones_outlined, Icons.headphones_rounded),
-      (s.library, Icons.menu_book_outlined, Icons.menu_book_rounded),
+      (s.home, Icons.home_outlined, Icons.home_outlined),
+      (s.explore, Icons.grid_view_outlined, Icons.grid_view_outlined),
+      (s.listen, Icons.headphones_outlined, Icons.headphones_outlined),
+      (s.library, Icons.bookmark_border_rounded, Icons.bookmark_border_rounded),
     ];
     return Scaffold(
       key: _scaffold,
-      extendBody: true,
       drawer: AppDrawer(currentTab: _index, onTab: _goToTab),
       body: ShellScope(
         openMenu: () => _scaffold.currentState?.openDrawer(),
         goToTab: _goToTab,
         child: IndexedStack(index: _index, children: pages),
       ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const MiniPlayer(),
-            Container(
-              height: 74,
-              decoration: BoxDecoration(
-                color: p.nav,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: p.accent.withValues(alpha: 0.55), width: 1.2),
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6))],
-              ),
+      bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Padding(padding: EdgeInsets.fromLTRB(12, 0, 12, 0), child: MiniPlayer()),
+        // A flat bar, as in the client's sample: outline icons and short capital labels.
+        DecoratedBox(
+          decoration: BoxDecoration(color: p.nav, border: Border(top: BorderSide(color: p.border))),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 66,
               child: Semantics(
                 label: s.mainMenu,
                 child: Row(children: [
@@ -139,26 +133,19 @@ class _RootShellState extends State<RootShell> {
                         button: true,
                         selected: _index == i,
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(24),
                           onTap: () => setState(() => _index = i),
                           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                            Icon(_index == i ? active : icon, color: _index == i ? p.accentText : p.muted, size: 26),
-                            const SizedBox(height: 2),
-                            Text(label,
+                            Icon(_index == i ? active : icon, color: _index == i ? p.text : p.faint, size: 26),
+                            const SizedBox(height: 4),
+                            Text(label.toUpperCase(),
                                 maxLines: 1,
                                 textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15),
                                 style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: _index == i ? FontWeight.w800 : FontWeight.w600,
-                                  color: _index == i ? p.accentText : p.muted,
+                                  fontSize: 11,
+                                  letterSpacing: 0.8,
+                                  fontWeight: FontWeight.w700,
+                                  color: _index == i ? p.text : p.faint,
                                 )),
-                            const SizedBox(height: 3),
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              height: 3,
-                              width: _index == i ? 26 : 0,
-                              decoration: BoxDecoration(gradient: Palette.goldGradient, borderRadius: BorderRadius.circular(2)),
-                            ),
                           ]),
                         ),
                       ),
@@ -166,9 +153,9 @@ class _RootShellState extends State<RootShell> {
                 ]),
               ),
             ),
-          ]),
+          ),
         ),
-      ),
+      ]),
     );
   }
 }

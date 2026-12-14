@@ -158,7 +158,7 @@ class _Hero extends StatelessWidget {
         gradient: RadialGradient(
           center: Alignment(0, -0.15),
           radius: 0.9,
-          colors: [Color(0xFF3A2A86), Color(0xFF15124A), Color(0xFF0B1033)],
+          colors: [Color(0xFF2C5282), Color(0xFF1C3A60), Color(0xFF183252)],
         ),
       ),
       child: Stack(alignment: Alignment.topCenter, children: [
@@ -219,9 +219,9 @@ class _Hero extends StatelessWidget {
                     boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 10)],
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.church_rounded, size: 15, color: Color(0xFF1A1033)),
+                    const Icon(Icons.church_rounded, size: 15, color: Color(0xFF16304F)),
                     const SizedBox(width: 6),
-                    Text(badge, style: const TextStyle(color: Color(0xFF1A1033), fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1.2)),
+                    Text(badge, style: const TextStyle(color: Color(0xFF16304F), fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1.2)),
                   ]),
                 ),
               ),

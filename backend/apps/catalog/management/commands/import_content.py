@@ -29,6 +29,10 @@ class Command(BaseCommand):
         for i, name in enumerate(opts["files"]):
             path = Path(name)
             if not path.exists():
+                if opts["if_empty"]:
+                    # Old deploy settings still name the removed demo file: nothing to load.
+                    self.stdout.write(f"{name}: not found; skipped.")
+                    continue
                 raise CommandError(f"{name}: file not found")
             report = load_text(path.read_text(encoding="utf-8"),
                                replace_samples=opts["replace_samples"] and i == 0, dry_run=opts["dry_run"])

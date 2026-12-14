@@ -65,8 +65,7 @@ mobile/lib/audio/        # AudioController (player) + AudioStore (audio zilizohi
 mobile/lib/reminder/     # daraja la ukumbusho wa usiku (MethodChannel `kesha/reminder`)
 mobile/lib/links/        # kufungua email, simu na WhatsApp (MethodChannel `kesha/links`)
 mobile/android/.../kotlin/ # MainActivity (channels reminder + links) + Reminder.kt (AlarmManager + notification, bila plugin)
-mobile/assets/           # fonts (Lora, Plus Jakarta Sans, Cinzel ya jina), images (splash_art = mchungaji + Biblia, HD)
-backend/content/         # kesha-1.json: jumbe 8 za Kesha la Usiku, zinaingizwa zenyewe kwenye database mpya
+mobile/assets/           # fonts (Lora, Plus Jakarta Sans, Cinzel ya jina), images (flat: covers, icons, hali tupu/offline; logo; pastor)
 docs/                    # ARCHITECTURE, API, PAYMENTS, CONTENT_IMPORT, PLAY_STORE (majibu ya fomu zote za Play Console), screenshots
 ```
 
@@ -100,8 +99,9 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 - Bei za plans zinatoka admin (sio kwenye app), kwa uamuzi wa mteja.
 - Jina la app ni **Kesha la Usiku**; header: ☰ kushoto, jina katikati, 🔍 kulia; SW/EN ndogo kwenye menyu, sio juu (mrejesho wa mteja).
 - Kushiriki ujumbe ni kwa wenye usajili hai tu (mrejesho wa mteja).
-- Muonekano ni template iliyoidhinishwa (bluu-zambarau ya usiku + dhahabu, msalaba); msomaji ni cream kwa default.
-- Splash ni muundo 4 "Neno ni Taa" (mchungaji + Biblia + nyota), uliochaguliwa na mteja. Sanaa ni picha moja ya HD; maandishi na nyota yanachorwa na app ili yawe makali na yafuate SW/EN. Jina la app linaandikwa kwa Cinzel kila mahali.
+- Muonekano ni **flat slate-navy** (kama sampuli ya "Today in the Word" ya mteja; Des 2026, baada ya management kusema ya zamani ilionekana "AI tupu"): rangi tambarare bila gradient, maandishi meupe, dhahabu `F2B544` kwa vitufe. Home: kadi ya "Neno la Leo" (andiko + kadi nyeupe ya kichwa), safu za orodha, vigae vya Makundi, kadi ya "Kutoka kwa Mchungaji"; nav ya chini tambarare yenye maandishi makubwa (NYUMBANI · MAKUNDI · SIKILIZA · MAKTABA). Picha za AI zimeondolewa; picha za `assets/images` ni flat (zinazalishwa kwa HTML+SVG). Msomaji ni cream kwa default.
+- Splash: anga la navy + nyota, jina kwa Cinzel juu, logo ya mteja katikati, Zaburi 119:105 chini. Jina la app linaandikwa kwa Cinzel kila mahali.
+- **Mwezi wa bure:** kila akaunti mpya inapata premium bure (plan `free-trial` "Mwezi wa bure", siku 30, `is_active=False` ili isiuzwe), mara moja tu kwa akaunti. Siku zinabadilishwa kwenye dashibodi (Plans); 0 inazima. API `/api/subscriptions/me/` inarudisha `is_trial`; Uanachama inaonyesha siku zilizobaki. Akaunti za zamani hazipati.
 - Dashibodi ya admin ni Unfold yenye muonekano wa Kesha: usiku (dark) kwa default, zambarau + dhahabu, Cinzel, Kiswahili kote. `static/kesha/theme.css` inazalishwa na `scripts/make_admin_theme.py` (rangi za kijivu za Unfold → zambarau; iendeshwe tena Unfold ikisasishwa); `admin.css` ina brand, login (`kl-*`), kadi za orodha kwenye simu na `kd-*`/`ku-*`; `admin.js` inaweka usiku mara ya kwanza, jina kwenye sidebar, na upau wa chini wa simu (Mwanzo · Jumbe · ➕ · Audio · Menyu). Tafsiri za maneno ya Unfold ziko `locale/sw` (`.mo` inajengwa na `scripts/compile_po.py`). Hakuna ikoni ya mwezi (swichi ya usiku inaonyesha nusu duara).
 - Audio inapakiwa hasa kupitia ukurasa wa **Pakia audio** (`/admin/catalog/content/upload-audio/`): hatua 3, kutafuta ujumbe, buruta faili, urefu unajazwa wenyewe, upau wa maendeleo (XHR). Pia ndani ya ujumbe (kichupo Audio) kwa widget ya `catalog/admin_audio.py`. Hakuna package mpya.
 - Ukumbusho wa usiku umejengwa kwa Kotlin (AlarmManager isiyo-exact + notification ya mfumo) badala ya plugin, kwa sababu dependency mpya hazikuruhusiwa. Upo ON kwa default saa 21:00; ruhusa inaombwa mara moja baada ya kufungua app.
@@ -109,8 +109,8 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 - Hakuna mwezi kama alama (hata spinner yenye umbo la mwezi mchanga); msalaba ndio utambulisho, kwa sababu ni app ya Kikristo.
 - Kila APK inasainiwa kwa upload key moja ya kudumu, ili kusasisha bila kufuta app.
 - **Logo ni ya mteja na inatumika nzima** (badge ya duara: kitabu + KESHA LA USIKU + NA PASTOR MAKORE, `assets/images/logo.webp`) kwenye icon ya app, splash ya mfumo, menyu na Ingia. Usiikate wala kuibadilisha: mteja alilalamika ilipobaki kitabu pekee.
-- **Kuhusu Sisi** ni ukurasa mmoja tu (`AboutPage`, pk=1) unaohaririwa kwenye dashibodi (Maudhui → Kuhusu Sisi): picha, jina, cheo, andiko, hadithi, maono, huduma (inline, ikoni 10 za kuchagua) na mawasiliano, SW + EN. Maandishi ya sampuli yanawekwa na migration 0008; bila picha, app inaonyesha `assets/images/pastor.webp`. Sehemu tupu hazionekani. Email/simu/WhatsApp zinafunguliwa kwa Intent ya Kotlin (bila `url_launcher`); ikishindikana, zinanakiliwa.
-- **Deploy kwenye database mpya:** migrations zinaweka idara, plans, Home na Kuhusu Sisi; `import_content --if-empty content/kesha-1.json` inaweka jumbe 8 mara ya kwanza tu (deploy zinazofuata haziguse maudhui). `seed_sample_content` haitumiki tena kwenye deploy, na `--once` yake haifanyi kitu kama kuna maudhui yoyote, ili sampuli zisirudi. Anwani ya server inatoka `RENDER_EXTERNAL_HOSTNAME`, kwa hiyo kuhamia akaunti/huduma nyingine ya Render hakuhitaji kubadilisha settings.
+- **Kuhusu Sisi** ni ukurasa mmoja tu (`AboutPage`, pk=1) unaohaririwa kwenye dashibodi (Maudhui → Kuhusu Sisi): picha, jina, cheo, andiko, hadithi, maono, huduma (inline, ikoni 10 za kuchagua) na mawasiliano, SW + EN. Ukurasa mpya una jina na andiko tu hadi mteja ajaze; bila picha, app inaonyesha `assets/images/pastor.webp`. Sehemu tupu hazionekani. Email/simu/WhatsApp zinafunguliwa kwa Intent ya Kotlin (bila `url_launcher`); ikishindikana, zinanakiliwa.
+- **Deploy kwenye database mpya:** migrations zinaweka idara, plans na Home tu; maudhui yote yanaongezwa na mteja. Maudhui ya AI (jumbe 8, Biblia kwa Sauti, Filamu ya Yesu, sampuli) yanafutwa na migration `catalog/0009` (kwa slug; ya mteja hayaguswi), na maandishi ya sampuli ya Kuhusu Sisi yanafutwa yakiwa bado hayajabadilishwa. `import_content --if-empty` inaruka faili lisilokuwepo. `seed_sample_content --once` haifanyi kitu kama kuna maudhui yoyote. Anwani ya server inatoka `RENDER_EXTERNAL_HOSTNAME`, kwa hiyo kuhamia akaunti/huduma nyingine ya Render hakuhitaji kubadilisha settings.
 - Fonti ziko ndani ya app (OFL), ili zifanye kazi bila mtandao.
 - **Audio offline:** `AudioStore` inapakua audio **10 za karibuni** ambazo mtumiaji ana ruhusa nazo (zilizofungwa hazipakuliwi) baada ya kila sync (kufungua app, kurudi kwenye app, kuvuta Sikiliza); nyingine zinahifadhiwa zikichezwa mara ya kwanza. Faili ziko `appSupport/audio/<slug>.audio`; player inacheza faili la simu kwanza. Hakuna data na hakuna mtandao → "Washa intaneti" (`ErrorRetry`); Sikiliza inaonyesha zinazopakuliwa / zinazosubiri mtandao. Kikomo cha 10 ni kwa ajili ya nafasi ya simu (uamuzi wa mteja).
 - APK za majaribio zinajengwa `--split-per-abi` (~20 MB kila moja badala ya ~60 MB); simu nyingi zinatumia `app-arm64-v8a-release.apk`. Play Store inatumia AAB, ambayo Google inaigawa yenyewe.
@@ -123,15 +123,15 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 - Tests: backend `manage.py test`, app `flutter test` (pamoja na test ya simu ndogo 360px kwa SW na EN) zipite kabla ya push; hakuna GitHub Actions (iliondolewa: account ilifungwa kwa billing), kwa hiyo tests zinaendeshwa hapa kabla ya kila push.
 - Epuka: ku-commit `.env`, `key.properties`, `*.jks`; golden tests kwenye repo (zinatofautiana kati ya Linux na Mac ya Codemagic); jina "Mate Generous" kwenye UI; picha za mwezi.
 
-## ✅ Hali ilivyo sasa (toleo 0.8.0, ~65% ya Phase One kwa mteja)
+## ✅ Hali ilivyo sasa (toleo 0.8.0, ~67% ya Phase One kwa mteja)
 Imekamilika:
 - Backend: auth, kurejesha nenosiri, idara/series/maudhui, home sections, search, topics, library + streak, subscription engine, payments (sandbox kwa app + Pesapal kwenye ukurasa wa premium `/lipia/`, simu na kompyuta), audit log, import ya JSON kwenye admin, Supabase Storage, kupakia audio kwenye admin (preview, urefu wenyewe, kichujio "Ina audio"), kufuta akaunti (API + ukurasa wa wavuti kwa Google Play), dashibodi ya admin ya premium (usiku + dhahabu kila ukurasa, login ya kifahari yenye picha ya mchungaji, upau wa chini kama app kwenye simu, orodha kama kadi, Pakia audio ya hatua 3, fomu kwa vichupo, Kiswahili kote).
-- App: muonekano wa template kwenye screens zote, header + menyu ya pembeni, SW/EN, msomaji (cream/usiku, Aa), audio player ya background, offline cache, Shiriki kwa wanachama, splash ya HD "Neno ni Taa" yenye mchungaji na Zaburi 119:105, logo ya mteja (badge nzima) kwenye icon, splash ya mfumo, menyu na Ingia, ukumbusho wa kila usiku (muda unabadilika, SW/EN), Futa akaunti kwenye Akaunti na Mipangilio, skrini ya Uanachama (bila malipo ndani ya app), Sera ya Faragha ndani ya app (menyu, Akaunti, usajili), Kuhusu Sisi (picha ya mchungaji, hadithi, maono, huduma, mawasiliano; yote kutoka dashibodi), audio 10 za karibuni zinapakuliwa zenyewe na kucheza bila mtandao. Toleo 0.8.0.
+- App: muonekano wa template kwenye screens zote, header + menyu ya pembeni, SW/EN, msomaji (cream/usiku, Aa), audio player ya background, offline cache, Shiriki kwa wanachama, splash ya HD "Neno ni Taa" yenye mchungaji na Zaburi 119:105, logo ya mteja (badge nzima) kwenye icon, splash ya mfumo, menyu na Ingia, ukumbusho wa kila usiku (muda unabadilika, SW/EN), Futa akaunti kwenye Akaunti na Mipangilio, skrini ya Uanachama (bila malipo ndani ya app), Sera ya Faragha ndani ya app (menyu, Akaunti, usajili), Kuhusu Sisi (picha ya mchungaji, hadithi, maono, huduma, mawasiliano; yote kutoka dashibodi), audio 10 za karibuni zinapakuliwa zenyewe na kucheza bila mtandao, muonekano mpya wa flat navy (Home ya "Neno la Leo", nav tambarare, picha zisizo za AI), mwezi wa bure kwa akaunti mpya. Toleo 0.8.0.
 - Deploy: Render (auto kutoka push), Codemagic (auto kupitia webhook), signing ya kudumu. Server imehamia Render + Supabase mpya: `https://kesha-la-usiku.onrender.com` (APK zinazojengwa sasa zinaelekea huko).
-- Maudhui: jumbe 8 za Kesha la Usiku (25 Nov – 2 Des) zimepakiwa; sampuli zimefutwa.
+- Maudhui: yote ya AI yanafutwa kwenye deploy (migration 0009); database inabaki na idara na plans tu.
 
 Inaendelea:
-- Maudhui zaidi kutoka ChatGPT (lengo ~250), na audio.
+- Mteja kuweka maudhui halisi (jumbe na audio) kupitia dashibodi.
 
 ## 🐛 Bugs zinazojulikana
 - APK za split zina versionCode kubwa (ABI × 1000 + build): mtu aliyesakinisha APK ya majaribio atahitaji kuifuta kabla ya kusakinisha kutoka Play Store.
@@ -141,14 +141,16 @@ Inaendelea:
 - Ukumbusho na code ya Kotlin hujengwa kwenye Codemagic tu (hakuna Android SDK kwenye mazingira ya Claude); ukumbusho haujajaribiwa bado kwenye simu halisi.
 - Bila vigezo vya Supabase Storage kwenye Render, faili zinazopakiwa hupotea kila deploy; bila vya Brevo, email za nenosiri hazitumwi.
 - Pesapal haijajaribiwa dhidi ya server yao halisi (mtandao wa mazingira ya Claude unaizuia); imejaribiwa kwa majibu yaliyoigwa ya API v3. Funguo za Render bado hazijawekwa, kwa hiyo `/lipia/` inaonyesha hitilafu ya kufungua malipo hadi ziwekwe.
-- Maandiko ya Biblia kutoka ChatGPT yanaweza yasilingane na SUV; yakaguliwe kabla ya kuchapisha.
+- Build command ya Render (iliyowekwa kwa mkono) bado inataja `content/kesha-1.json`; haina madhara (inarukwa), ila inaweza kuondolewa kwenye Settings.
+- Faili za audio za maudhui yaliyofutwa zinaweza kubaki kwenye Supabase Storage.
+- "Swali la Kutafakari" na streak 🔥 ya kwenye sampuli hazijajengwa (hakuna chanzo cha data bado).
 
 ## 🎯 Hatua zinazofuata (kwa kipaumbele)
-0. Baada ya kuhamia: UptimeRobot ielekee `kesha-la-usiku.onrender.com/health/`, sakinisha APK mpya, pakia series "Biblia kwa Sauti" (JSON + audio 6 za majaribio; zibadilishwe na za management kabla ya Play Store).
+0. Baada ya kuhamia: UptimeRobot ielekee `kesha-la-usiku.onrender.com/health/`, sakinisha APK mpya, mteja aweke maudhui halisi kwenye dashibodi, APK mpya yenye muonekano mpya ipelekwe kwa management.
 1. Pesapal: mteja afungue akaunti ya Pesapal Business, funguo (consumer key/secret) ziwekwe kwenye Render, jaribio la sandbox, kisha `PESAPAL_ENV=live`. Kuamua jinsi wasomaji watajua kuhusu `/lipia/` (si ndani ya app).
 2. Mteja ajaze Kuhusu Sisi kwenye dashibodi (maandishi kamili, mawasiliano, picha kubwa ya mchungaji); uamuzi wa `applicationId` kabla ya Play Store.
 3. Play Store: fuata `docs/PLAY_STORE.md` sehemu A (kazi za mtumiaji: applicationId, akaunti ya Play Console, vigezo vya LEGAL_* na REVIEWER_* kwenye Render, Brevo, video ya audio, picha za store), kisha pakia AAB kwenye Internal testing.
 4. Kuweka Supabase Storage na Brevo kwenye Render (lazima kabla ya kupakia audio); email za testers kwenye Codemagic.
 5. Kupakia maudhui (archive ya nyuma + idara zote) na audio (sauti ya mchungaji au Azure TTS).
 
-Ilisasishwa mwisho: 2026-12-09
+Ilisasishwa mwisho: 2026-12-14

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The approved template: deep night blue-violet, bright gold, glowing cards.
+/// Calm slate-navy with white text and a little gold, flat cards (client's sample, Dec 2026).
 /// Dark is the app's look; Light is the cream "paper" of the reader by day.
 @immutable
 class Palette extends ThemeExtension<Palette> {
@@ -34,36 +34,36 @@ class Palette extends ThemeExtension<Palette> {
   final Color chipOn;
   final Color chipOnText;
 
-  static const gold = Color(0xFFFFC23D);
-  static const goldDeep = Color(0xFFF59E0B);
-  static const night = Color(0xFF0B1033);
-  static const violet = Color(0xFF2A1466);
+  static const gold = Color(0xFFF2B544);
+  static const goldDeep = Color(0xFFE0A030);
+  static const night = Color(0xFF183252);
+  static const violet = Color(0xFF21406A);
   static const green = Color(0xFF1F7A3E);
 
   /// Gold buttons and badges.
-  static const goldGradient = LinearGradient(colors: [Color(0xFFFFD45C), Color(0xFFF5A623)]);
+  static const goldGradient = LinearGradient(colors: [gold, gold]);
 
   /// The night sky behind every dark screen.
   static const nightGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFF0B1033), Color(0xFF110E3C), Color(0xFF0B1033)],
+    colors: [night, night],
   );
 
   static const dark = Palette(
     bg: night,
-    surface: Color(0xFF141B4D),
-    surfaceHi: Color(0xFF1B2462),
-    border: Color(0xFF2E3C8F),
+    surface: Color(0xFF21406A),
+    surfaceHi: Color(0xFF274B78),
+    border: Color(0xFF2F5280),
     text: Color(0xFFFFFFFF),
-    muted: Color(0xFFBAC2EA),
-    faint: Color(0xFF8F98CC),
+    muted: Color(0xFFB7C6D8),
+    faint: Color(0xFF93A6BE),
     accent: gold,
     accentText: gold,
-    onAccent: Color(0xFF1A1033),
-    nav: Color(0xFF0E1544),
-    chipOn: gold,
-    chipOnText: Color(0xFF1A1033),
+    onAccent: Color(0xFF16304F),
+    nav: Color(0xFF0F2238),
+    chipOn: Color(0xFFDFE7F0),
+    chipOnText: Color(0xFF16304F),
   );
 
   static const light = Palette(

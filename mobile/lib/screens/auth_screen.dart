@@ -95,7 +95,7 @@ class _AuthScreenState extends State<AuthScreen> {
           ),
           if (_register) ...[
             const SizedBox(height: 6),
-            Text(s.passwordHelp, style: const TextStyle(fontSize: 12, color: Color(0xFFD5DAF5))),
+            Text(s.passwordHelp, style: const TextStyle(fontSize: 12, color: Color(0xFFD3DEEA))),
           ],
           if (_error != null) ...[
             const SizedBox(height: 12),
@@ -104,7 +104,7 @@ class _AuthScreenState extends State<AuthScreen> {
           if (_register) ...[
             const SizedBox(height: 10),
             Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
-              Text('${s.agreePrivacy} ', style: const TextStyle(fontSize: 12.5, color: Color(0xFFD5DAF5))),
+              Text('${s.agreePrivacy} ', style: const TextStyle(fontSize: 12.5, color: Color(0xFFD3DEEA))),
               InkWell(
                 onTap: () => push(context, const PrivacyScreen()),
                 child: Padding(
@@ -234,7 +234,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               validator: (v) => (v == null || v.length < 8) ? s.shortPassword : null,
             ),
             const SizedBox(height: 6),
-            Text(s.passwordHelp, style: const TextStyle(fontSize: 12, color: Color(0xFFD5DAF5))),
+            Text(s.passwordHelp, style: const TextStyle(fontSize: 12, color: Color(0xFFD3DEEA))),
           ],
           if (_error != null) ...[
             const SizedBox(height: 12),
@@ -279,7 +279,7 @@ class AuthFrame extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0x330B1033), Color(0x000B1033), Color(0xFF0B1033)],
+                    colors: [Color(0x33183252), Color(0x00183252), Color(0xFF183252)],
                     stops: [0.0, 0.45, 1],
                   ),
                 ),
@@ -308,7 +308,7 @@ class AuthFrame extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white)),
               const SizedBox(height: 4),
-              Text(subtitle, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14.5, color: Color(0xFFD5DAF5), height: 1.4)),
+              Text(subtitle, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14.5, color: Color(0xFFD3DEEA), height: 1.4)),
               const SizedBox(height: 20),
               child,
               const SizedBox(height: 18),
@@ -351,7 +351,7 @@ class WhiteField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const ink = Color(0xFF1A1033);
+    const ink = Color(0xFF16304F);
     OutlineInputBorder border(Color c, [double w = 1]) =>
         OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c, width: w));
     return TextFormField(

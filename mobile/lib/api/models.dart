@@ -329,10 +329,15 @@ class LibraryData {
 
 
 class Access {
-  Access({this.tier, this.expiresAt, this.planName});
+  Access({this.tier, this.expiresAt, this.planName, this.isTrial = false});
   final String? tier; // null = free
   final DateTime? expiresAt;
   final String? planName;
+
+  /// Only the free first month is running.
+  final bool isTrial;
+
+  int get daysLeft => expiresAt == null ? 0 : (expiresAt!.difference(DateTime.now()).inHours / 24).ceil().clamp(0, 9999);
 
   factory Access.fromJson(Map<String, dynamic> j) {
     final history = (j['history'] as List? ?? const []);
@@ -341,6 +346,7 @@ class Access {
       tier: j['tier'],
       expiresAt: DateTime.tryParse(j['expires_at']?.toString() ?? '')?.toLocal(),
       planName: current.isEmpty ? null : current.first['plan']?['name'],
+      isTrial: j['is_trial'] == true,
     );
   }
 }

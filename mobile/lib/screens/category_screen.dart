@@ -52,7 +52,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0x330B1033), Color(0x000B1033), Color(0xF20B1033)],
+                    colors: [Color(0x33183252), Color(0x00183252), Color(0xF2183252)],
                     stops: [0.0, 0.4, 1],
                   ),
                 ),
@@ -81,7 +81,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                           style: const TextStyle(fontFamily: AppTheme.serif, fontSize: 30, fontWeight: FontWeight.w600, color: Colors.white, height: 1.1)),
                       if (about.isNotEmpty) ...[
                         const SizedBox(height: 4),
-                        Text(about, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0xFFD5DAF5))),
+                        Text(about, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0xFFD3DEEA))),
                       ],
                     ]),
                   ),

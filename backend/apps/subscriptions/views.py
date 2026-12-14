@@ -40,5 +40,8 @@ class MySubscriptionView(APIView):
             "tier": ent.tier,
             "expires_at": ent.expires_at,
             "renewal_status": ent.renewal_status,
+            # Only the free trial is running (no paid or granted access).
+            "is_trial": ent.tier is not None and not Subscription.objects.current().filter(user=request.user)
+            .exclude(source=Subscription.Source.TRIAL).exists(),
             "history": SubscriptionSerializer(history, many=True).data,
         })

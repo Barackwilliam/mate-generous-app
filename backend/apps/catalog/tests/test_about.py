@@ -16,17 +16,17 @@ def png():
 
 
 class AboutApiTests(TestCase):
-    def test_sample_page_exists_in_both_languages(self):
+    def test_new_page_has_only_the_name_and_verse_until_the_client_fills_it(self):
         sw = self.client.get("/api/about/").json()
         self.assertEqual(sw["name"], "Pastor Makore")
-        self.assertEqual(sw["role"], "Mwanzilishi wa Kesha la Usiku")
         self.assertEqual(sw["verse_ref"], "Zaburi 119:105")
-        self.assertEqual([s["title"] for s in sw["services"]][0], "Ibada ya kila usiku")
+        self.assertIsNone(sw["role"])  # sample text was removed; empty parts are hidden
+        self.assertIsNone(sw["story"])
+        self.assertEqual(sw["services"], [])
         self.assertIsNone(sw["photo"])  # the app falls back to its own picture
-        self.assertIsNone(sw["email"])  # empty contacts are hidden
+        self.assertIsNone(sw["email"])
         en = self.client.get("/api/about/", {"lang": "en"}).json()
-        self.assertEqual(en["role"], "Founder of Kesha la Usiku")
-        self.assertEqual(en["services"][0]["title"], "Nightly devotional")
+        self.assertEqual(en["verse_ref"], "Psalm 119:105")
 
     def test_english_falls_back_to_swahili(self):
         about = AboutPage.load()

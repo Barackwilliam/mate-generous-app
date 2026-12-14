@@ -38,25 +38,31 @@ class SeedTests(APITestCase):
         call_command("seed_sample_content", "--once", stdout=StringIO())
         self.assertEqual(list(Content.objects.values_list("title", flat=True)), ["Ujumbe wa admin"])
 
-    def test_deploy_loads_the_kesha_messages_on_a_new_database_only(self):
-        from pathlib import Path
+    def test_demo_content_is_removed_but_the_clients_own_stays(self):
+        from importlib import import_module
 
-        from django.conf import settings
+        from django.apps import apps
 
-        path = str(Path(settings.BASE_DIR) / "content" / "kesha-1.json")
-        call_command("import_content", "--if-empty", path, stdout=StringIO())
-        self.assertEqual(Content.objects.filter(category__slug="kesha-la-usiku").count(), 8)
-        home = self.client.get("/api/home/").json()
-        self.assertEqual(home["tonight"]["category"]["slug"], "kesha-la-usiku")
+        from apps.catalog.models import AboutPage, Category
 
-        first = Content.objects.order_by("id").first()
-        first.title = "Kichwa kilichohaririwa na admin"
-        first.save()
-        out = StringIO()
-        call_command("import_content", "--if-empty", path, stdout=out)
-        self.assertIn("skipped", out.getvalue())
-        first.refresh_from_db()
-        self.assertEqual(first.title, "Kichwa kilichohaririwa na admin")
+        clean = import_module("apps.catalog.migrations.0009_remove_demo_content").clean
+        call_command("seed_sample_content", stdout=StringIO())
+        kesha = Category.objects.get(slug="kesha-la-usiku")
+        Content.objects.create(slug="mungu-hajasahau-maombi-yako", title="AI", category=kesha, body="<p>x</p>")
+        Content.objects.create(slug="ujumbe-wa-mteja", title="Ujumbe wa mteja", category=kesha, body="<p>y</p>")
+        about = AboutPage.load()
+        about.vision = "Maono halisi ya huduma"
+        about.save()
+
+        clean(apps, None)
+
+        self.assertEqual(list(Content.objects.values_list("slug", flat=True)), ["ujumbe-wa-mteja"])
+        about.refresh_from_db()
+        self.assertEqual(about.story, "")  # untouched sample text is cleared
+        self.assertEqual(about.vision, "Maono halisi ya huduma")  # the client's edit stays
+        self.assertEqual(about.name, "Pastor Makore")
+        self.assertFalse(about.services.exists())
+        self.assertEqual(self.client.get("/api/home/").status_code, 200)
 
     def test_topics_endpoint_lists_used_topics(self):
         call_command("seed_sample_content", stdout=StringIO())

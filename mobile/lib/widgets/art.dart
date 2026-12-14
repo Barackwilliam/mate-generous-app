@@ -189,7 +189,6 @@ class Img {
   static const prayerIcon = 'assets/images/icon_prayer.webp';
   static const logo = 'assets/images/logo.webp';
   static const pastor = 'assets/images/pastor.webp';
-  static const splashArt = 'assets/images/splash_art.webp';
 }
 
 /// How a department looks in the template: its glossy icon, tile colours,

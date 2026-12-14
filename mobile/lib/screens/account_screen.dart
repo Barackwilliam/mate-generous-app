@@ -203,7 +203,7 @@ class AccountScreen extends StatelessWidget {
                   return Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Color(0xFF3A1A86), Color(0xFF1B2462)]),
+                      gradient: const LinearGradient(colors: [Color(0xFF21406A), Color(0xFF274B78)]),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: paid ? p.accent : p.border),
                     ),
@@ -215,7 +215,7 @@ class AccountScreen extends StatelessWidget {
                           Text(paid ? '${a.planName ?? a.tier!} · ${s.active}' : s.freePlan,
                               style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: Colors.white)),
                           Text(paid && a.expiresAt != null ? s.planUntil(s.fullDate(a.expiresAt!)) : s.freePlanSub,
-                              style: const TextStyle(fontSize: 12.5, color: Color(0xFFD5DAF5))),
+                              style: const TextStyle(fontSize: 12.5, color: Color(0xFFD3DEEA))),
                         ]),
                       ),
                       TextButton(

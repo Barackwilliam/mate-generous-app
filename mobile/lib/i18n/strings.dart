@@ -46,6 +46,12 @@ class S {
   String listenFor(String? time) => time == null ? listen : '$listen · $time';
   String get continueReading => _('ENDELEA', 'CONTINUE');
   String get discover => _('Gundua', 'Discover');
+  String get wordOfToday => _('Neno la Leo', 'Word for Today');
+  String get readMessage => _('Soma ujumbe', 'Read the message');
+  String get fromThePastor => _('Kutoka kwa Mchungaji', 'From the pastor');
+  String get meetThePastor => _('Mfahamu mchungaji na huduma yetu', 'Meet the pastor and our ministry');
+  String dayAndDate(DateTime d) =>
+      '${(en ? _daysEn : _daysSw)[d.weekday - 1]} | ${d.day} ${(en ? _monthsEn : _monthsSw)[d.month - 1]} ${d.year}';
   String get seeAll => _('Yote', 'See all');
   String get emptyHome => _('Jumbe zitaonekana hapa hivi karibuni.', 'Messages will appear here soon.');
   /// Home rows: in Swahili the admin's own title; in English the standard name.
@@ -250,6 +256,12 @@ class S {
   String get perkShare => _('Kushiriki jumbe na marafiki', 'Share messages with friends');
   String get membershipTitle => _('Uanachama wa Kesha la Usiku', 'Kesha la Usiku membership');
   String get membershipSub => _('Wanachama wanafungua:', 'Members can open:');
+  String get freeTrial => _('Mwezi wa bure', 'Free first month');
+  String trialDaysLeft(int days) => _(
+      days == 1 ? 'Siku 1 ya bure imebaki. Unasoma jumbe zote, hata za premium.' : 'Siku $days za bure zimebaki. Unasoma jumbe zote, hata za premium.',
+      days == 1 ? '1 free day left. You can read every message, premium too.' : '$days free days left. You can read every message, premium too.');
+  String get trialOnSignUp => _('Fungua akaunti upate mwezi mmoja wa bure wa kusoma jumbe zote.',
+      'Create an account and read every message free for a month.');
   String get membershipSignInTitle => _('Tayari ni mwanachama?', 'Already a member?');
   String get membershipSignInBody => _('Ingia kwa akaunti yako ili kufungua jumbe zote kwenye simu hii.',
       'Sign in with your account to open every message on this phone.');

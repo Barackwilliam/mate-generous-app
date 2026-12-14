@@ -48,7 +48,11 @@ class RegisterSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        return User.objects.create_user(**validated_data)
+        from apps.subscriptions.models import start_trial
+
+        user = User.objects.create_user(**validated_data)
+        start_trial(user)
+        return user
 
 
 class LoginSerializer(serializers.Serializer):

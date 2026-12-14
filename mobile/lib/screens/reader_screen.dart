@@ -147,7 +147,7 @@ class _ReaderState extends State<_Reader> {
               style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white)),
           const SizedBox(height: 8),
           Text(signedIn ? s.shareLockedBody : s.shareSignIn, textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFD5DAF5), height: 1.5)),
+              style: const TextStyle(color: Color(0xFFD3DEEA), height: 1.5)),
           const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,
@@ -407,7 +407,7 @@ class _Locked extends StatelessWidget {
       Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2A1466), Color(0xFF0B1033)]),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF21406A), Color(0xFF183252)]),
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: Palette.gold.withValues(alpha: 0.7)),
         ),
@@ -417,7 +417,7 @@ class _Locked extends StatelessWidget {
           Text(item.accessLevel == 'premium' ? s.premiumOnly : s.membersOnly,
               textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)),
           const SizedBox(height: 6),
-          Text(s.joinToRead, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFD5DAF5), height: 1.5)),
+          Text(s.joinToRead, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFD3DEEA), height: 1.5)),
           const SizedBox(height: 16),
           PrimaryButton(
             label: signedIn ? s.joinNowArrow : s.signInOrUp,

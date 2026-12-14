@@ -137,11 +137,14 @@ void main() {
 
     expect(find.text('Kesha la Usiku'), findsWidgets);
     expect(find.text('Kilio Hudumu Usiku Mmoja'), findsOneWidget);
-    expect(find.text('Soma · dk 6'), findsOneWidget);
+    expect(find.text('Neno la Leo'), findsOneWidget);
+    expect(find.text('Soma ujumbe →'), findsOneWidget);
     expect(find.text('Zaburi 30:5'), findsWidgets);
+    expect(find.text('Kilio huweza kuja kukaa usiku, lakini asubuhi huwa furaha.'), findsOneWidget); // the verse card
     expect(find.text('Jumbe za karibuni'), findsOneWidget);
-    expect(find.text('Nyumbani'), findsOneWidget);
-    expect(find.text('Maktaba'), findsOneWidget);
+    expect(find.text('Kutoka kwa Mchungaji'), findsOneWidget);
+    expect(find.text('NYUMBANI'), findsOneWidget);
+    expect(find.text('MAKTABA'), findsOneWidget);
   });
 
   testWidgets('SW/EN switch changes the whole app and is remembered', (tester) async {
@@ -158,10 +161,10 @@ void main() {
     await tester.pumpAndSettle();
     Navigator.of(tester.element(find.byType(Drawer))).pop();
     await tester.pumpAndSettle();
-    expect(find.text('Good evening').evaluate().isNotEmpty || find.text('Good morning').evaluate().isNotEmpty || find.text('Good afternoon').evaluate().isNotEmpty, isTrue);
-    expect(find.text('Read · 6 min'), findsOneWidget);
+    expect(find.text('Word for Today'), findsOneWidget);
+    expect(find.text('Read the message →'), findsOneWidget);
     expect(find.text('Latest messages'), findsOneWidget);
-    expect(find.text('Home'), findsWidgets);
+    expect(find.text('HOME'), findsOneWidget);
     expect(find.text('Prophecy'), findsOneWidget); // category name in English
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('lang'), 'en');
@@ -205,7 +208,7 @@ void main() {
     final state = await appState();
     await tester.pumpWidget(wrap(state, const MateGenerousApp()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Makundi'));
+    await tester.tap(find.text('MAKUNDI'));
     await tester.pumpAndSettle();
     expect(find.text('Gundua'), findsWidgets);
     expect(find.text('Kesha la Usiku'), findsWidgets);
@@ -218,7 +221,7 @@ void main() {
     final state = await appState();
     await tester.pumpWidget(wrap(state, const MateGenerousApp()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Maktaba'));
+    await tester.tap(find.text('MAKTABA'));
     await tester.pumpAndSettle();
     expect(find.text('Maktaba Yangu'), findsWidgets);
     expect(find.text('Ingia au jisajili'), findsOneWidget);
@@ -253,7 +256,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Menyu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Kuhusu Sisi'));
+    await tester.tap(find.text('Kuhusu Sisi').last); // the menu item (Home also has a pastor card)
     await tester.pumpAndSettle();
     expect(find.text('PASTOR MAKORE'), findsOneWidget);
     expect(find.text('MCHUNGAJI'), findsOneWidget);
@@ -329,7 +332,7 @@ void main() {
       }
       await tester.pumpWidget(wrap(state, const MateGenerousApp()));
       await tester.pumpAndSettle();
-      for (final tab in lang == 'en' ? ['Explore', 'Listen', 'Library'] : ['Makundi', 'Sikiliza', 'Maktaba']) {
+      for (final tab in lang == 'en' ? ['EXPLORE', 'LISTEN', 'LIBRARY'] : ['MAKUNDI', 'SIKILIZA', 'MAKTABA']) {
         await tester.tap(find.text(tab).last);
         await tester.pumpAndSettle();
       }
@@ -343,7 +346,7 @@ void main() {
     await tester.pumpWidget(wrap(state, const MateGenerousApp()));
     await tester.pumpAndSettle();
     final menu = tester.getCenter(find.byTooltip('Menyu'));
-    final title = tester.getCenter(find.text('KESHA LA USIKU'));
+    final title = tester.getCenter(find.text('KESHA LA USIKU').first);
     final search = tester.getCenter(find.byTooltip('Tafuta'));
     expect(menu.dx < title.dx && title.dx < search.dx, isTrue);
     expect((title.dx - 390 / 2).abs() < 2, isTrue); // centred on the screen

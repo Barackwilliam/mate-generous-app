@@ -50,6 +50,7 @@ class Subscription(models.Model):
     class Source(models.TextChoices):
         PAYMENT = "payment", "Payment"
         MANUAL = "manual", "Manual (admin)"
+        TRIAL = "trial", "Free trial"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="subscriptions")
     plan = models.ForeignKey(Plan, on_delete=models.PROTECT, related_name="subscriptions")
@@ -149,3 +150,20 @@ def create_subscription(user, plan, *, source, transaction=None, note="", now=No
         transaction=transaction,
         note=note,
     )
+
+
+TRIAL_PLAN = "free-trial"
+
+
+def start_trial(user, now=None):
+    """Every new account reads everything free for a while (30 days by default).
+
+    The length is the "Mwezi wa bure" plan's days in the dashboard; 0 turns the trial off.
+    One trial per account.
+    """
+    plan = Plan.objects.filter(code=TRIAL_PLAN).first()
+    if plan is None or plan.duration_days == 0:
+        return None
+    if Subscription.objects.filter(user=user, source=Subscription.Source.TRIAL).exists():
+        return None
+    return create_subscription(user, plan, source=Subscription.Source.TRIAL, note="Mwezi wa bure", now=now)

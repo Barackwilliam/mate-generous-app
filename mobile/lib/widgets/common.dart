@@ -229,7 +229,7 @@ class SecondaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    final fg = solidWhite ? const Color(0xFF1A1033) : (gold ? p.accentText : p.text);
+    final fg = solidWhite ? const Color(0xFF16304F) : (gold ? p.accentText : p.text);
     return SizedBox(
       height: height,
       child: OutlinedButton(

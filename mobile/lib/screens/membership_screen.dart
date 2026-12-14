@@ -31,7 +31,7 @@ class MembershipScreen extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF3A1A86), Color(0xFF22106A), Color(0xFF120B45)],
+                colors: [Color(0xFF21406A), Color(0xFF1C3A60), Color(0xFF183252)],
               ),
             ),
             child: SafeArea(
@@ -70,7 +70,7 @@ class MembershipScreen extends StatelessWidget {
                   _StatusCard(
                     icon: Icons.person_rounded,
                     title: s.membershipSignInTitle,
-                    body: s.membershipSignInBody,
+                    body: '${s.trialOnSignUp} ${s.membershipSignInBody}',
                     action: PrimaryButton(
                       label: s.signInOrUp,
                       trailing: const Icon(Icons.arrow_forward_rounded),
@@ -80,7 +80,9 @@ class MembershipScreen extends StatelessWidget {
                 else
                   LiveData<Access>(
                     load: () => app.api.access(),
-                    builder: (context, a, reload) => a.tier != null
+                    builder: (context, a, reload) => a.isTrial
+                        ? _StatusCard(icon: Icons.card_giftcard_rounded, gold: true, title: s.freeTrial, body: s.trialDaysLeft(a.daysLeft))
+                        : a.tier != null
                         ? _StatusCard(
                             icon: Icons.verified_rounded,
                             gold: true,
@@ -127,7 +129,7 @@ class _StatusCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFF2A1466), Color(0xFF0B1033)]),
+        gradient: const LinearGradient(colors: [Color(0xFF21406A), Color(0xFF183252)]),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: gold ? Palette.gold.withValues(alpha: 0.8) : p.border),
       ),
@@ -138,7 +140,7 @@ class _StatusCard extends StatelessWidget {
           Expanded(child: Text(title, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white))),
         ]),
         const SizedBox(height: 8),
-        Text(body, style: const TextStyle(color: Color(0xFFD5DAF5), height: 1.5)),
+        Text(body, style: const TextStyle(color: Color(0xFFD3DEEA), height: 1.5)),
         if (action != null) ...[const SizedBox(height: 16), SizedBox(width: double.infinity, child: action)],
       ]),
     );
