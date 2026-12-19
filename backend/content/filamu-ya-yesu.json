@@ -1,0 +1,32 @@
+{
+  "series": [
+    {
+      "slug": "vitabu-vya-sauti",
+      "title": "Vitabu vya Sauti",
+      "category": "books",
+      "access_level": "free",
+      "description": "Vitabu na hadithi za Biblia kwa sauti. Sikiliza ukiwa safarini, kazini au kabla ya kulala.",
+      "order": 1
+    }
+  ],
+  "contents": [
+    {
+      "slug": "filamu-ya-yesu-kwa-sauti",
+      "title": "Filamu ya Yesu (Kwa Sauti)",
+      "category": "books",
+      "series": "vitabu-vya-sauti",
+      "order_in_series": 1,
+      "kind": "audio",
+      "scripture_reference": "Injili ya Luka",
+      "scripture_text": "Kwa maana Mwana wa Adamu alikuja kutafuta na kuokoa kilichopotea. (Luka 19:10)",
+      "summary": "Maisha ya Yesu kutoka Injili ya Luka: kuzaliwa kwake, huduma, mafundisho, kifo msalabani na ufufuo, kwa sauti.",
+      "body_html": "<p>Hadithi ya maisha ya Yesu Kristo kama ilivyoandikwa katika Injili ya Luka. Utasikia kuzaliwa kwake Bethlehemu, ubatizo wake, miujiza na mafundisho yake, jinsi alivyowapokea wenye dhambi, mateso yake, kifo chake msalabani, na asubuhi ile ya ufufuo.</p><p>Ni safari ya kumjua Yesu si kama mtu wa historia tu, bali kama Mwokozi aliyekuja kukutafuta wewe.</p><p><strong>Sikiliza hadithi nzima kwa sauti</strong> kwa kubonyeza Sikiliza hapo juu. Unaweza kusimama na kuendelea baadaye; app inakumbuka ulipofikia.</p>",
+      "application": "<p>Unaposikiliza, chagua tukio moja linalokugusa zaidi, kama mwanamke aliyesamehewa, Zakayo, au mwizi msalabani, na ujiulize: Yesu ananiambia nini kupitia tukio hili?</p>",
+      "prayer": "<p>Bwana Yesu, asante kwa kuja kunitafuta. Nifungue macho nikujue zaidi, na maisha yangu yawe yako. Amina.</p>",
+      "access_level": "free",
+      "share_excerpt": "Kwa maana Mwana wa Adamu alikuja kutafuta na kuokoa kilichopotea.",
+      "topics": ["Yesu", "Injili", "Wokovu"],
+      "publish_date": "2026-12-09"
+    }
+  ]
+}
