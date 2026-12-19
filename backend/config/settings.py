@@ -127,7 +127,8 @@ SUPABASE_S3_ENDPOINT = os.environ.get("SUPABASE_S3_ENDPOINT", "")  # https://<re
 SUPABASE_PUBLIC_BUCKET = os.environ.get("SUPABASE_PUBLIC_BUCKET", "media-public")
 SUPABASE_PRIVATE_BUCKET = os.environ.get("SUPABASE_PRIVATE_BUCKET", "media-private")
 SIGNED_URL_SECONDS = int(os.environ.get("SIGNED_URL_SECONDS", "3600"))
-AUDIO_MAX_MB = int(os.environ.get("AUDIO_MAX_MB", "80"))  # largest audio file the admin may upload
+AUDIO_MAX_MB = int(os.environ.get("AUDIO_MAX_MB", "50"))  # Supabase free plan refuses bigger files
+_AUDIO_MAX_UNUSED = None  # largest audio file the admin may upload
 
 if SUPABASE_S3_ENDPOINT:
     _s3 = {
@@ -281,31 +282,28 @@ UNFOLD = {
         "show_search": True,
         "show_all_applications": False,
         "navigation": [
-            {"title": "Mwanzo", "items": [
-                _nav("Dashibodi", "space_dashboard", "admin:index"),
-            ]},
-            {"title": "Maudhui", "separator": True, "items": [
-                _nav("Jumbe zote", "article", "admin:catalog_content_changelist"),
-                _nav("Ongeza ujumbe", "add_circle", "admin:catalog_content_add"),
+            # Six things the client does every day; everything technical sits under "Zaidi".
+            {"title": "Kila siku", "items": [
+                _nav("Mwanzo", "home", "admin:index"),
+                _nav("Jumbe", "article", "admin:catalog_content_changelist"),
+                _nav("Andika ujumbe", "add_circle", "admin:catalog_content_add"),
                 _nav("Pakia audio", "mic", "admin:catalog_content_upload_audio", "config.dashboard.badge_missing_audio"),
-                _nav("Pakia JSON", "upload_file", "admin:catalog_content_import_json"),
                 _nav("Idara", "category", "admin:catalog_category_changelist"),
-                _nav("Series", "collections_bookmark", "admin:catalog_series_changelist"),
-                _nav("Waandishi", "history_edu", "admin:catalog_author_changelist"),
-                _nav("Mada", "sell", "admin:catalog_topic_changelist"),
-                _nav("Mpangilio wa Home", "view_quilt", "admin:catalog_homesection_changelist"),
+                _nav("Mfululizo", "collections_bookmark", "admin:catalog_series_changelist"),
                 _nav("Kuhusu Sisi", "info", "admin:catalog_aboutpage_changelist"),
             ]},
-            {"title": "Wasomaji na mapato", "separator": True, "items": [
+            {"title": "Zaidi", "separator": True, "collapsible": True, "items": [
                 _nav("Watumiaji", "group", "admin:accounts_user_changelist"),
                 _nav("Usajili", "workspace_premium", "admin:subscriptions_subscription_changelist"),
                 _nav("Mipango na bei", "price_change", "admin:subscriptions_plan_changelist"),
-                _nav("Ununuzi", "shopping_bag", "admin:subscriptions_purchase_changelist"),
                 _nav("Malipo", "payments", "admin:payments_transaction_changelist"),
+                _nav("Ununuzi", "shopping_bag", "admin:subscriptions_purchase_changelist"),
+                _nav("Pakia jumbe nyingi (JSON)", "upload_file", "admin:catalog_content_import_json"),
+                _nav("Mpangilio wa Home", "view_quilt", "admin:catalog_homesection_changelist"),
+                _nav("Waandishi", "history_edu", "admin:catalog_author_changelist"),
+                _nav("Mada", "sell", "admin:catalog_topic_changelist"),
                 _nav("Vilivyohifadhiwa", "bookmarks", "admin:library_saveditem_changelist"),
                 _nav("Maendeleo ya usomaji", "auto_stories", "admin:library_readingprogress_changelist"),
-            ]},
-            {"title": "Usalama", "separator": True, "items": [
                 _nav("Kumbukumbu (Audit)", "shield", "admin:audit_auditlog_changelist"),
                 _nav("Makundi ya ruhusa", "admin_panel_settings", "admin:auth_group_changelist"),
             ]},

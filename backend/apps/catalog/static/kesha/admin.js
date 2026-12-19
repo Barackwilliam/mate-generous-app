@@ -80,3 +80,25 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
+
+// "Mipangilio ya ziada": fieldsets with the "collapse" class start folded and open on a tap
+// (Unfold has no collapsible fieldsets). They stay open when a field inside has an error.
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("fieldset.collapse").forEach(function (set) {
+    var title = set.querySelector("h2");
+    var body = set.querySelector(".aligned");
+    if (!title || !body) return;
+    title.classList.add("ks-fold");
+    title.setAttribute("role", "button");
+    title.setAttribute("tabindex", "0");
+    var open = !!set.querySelector(".errorlist, .errors");
+    var show = function () {
+      body.style.display = open ? "" : "none";
+      title.classList.toggle("ks-open", open);
+    };
+    var toggle = function () { open = !open; show(); };
+    title.addEventListener("click", toggle);
+    title.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    show();
+  });
+});

@@ -134,8 +134,8 @@ class Series(SlugMixin, models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "Series"
-        verbose_name_plural = "Series"
+        verbose_name = "Mfululizo"
+        verbose_name_plural = "Mifululizo"
         ordering = ["order", "title"]
 
     def __str__(self):

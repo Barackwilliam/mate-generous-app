@@ -65,7 +65,8 @@ class DashboardAndUploadPageTests(TestCase):
 
     def test_dashboard_has_quick_actions_and_todo(self):
         page = self.client.get("/admin/").content.decode()
-        for text in ("KESHA LA USIKU", "Neema", "Ongeza ujumbe mpya", "Pakia audio", "Zinasubiri audio", "Nuru Gizani"):
+        for text in ("KESHA LA USIKU", "Neema", "Andika ujumbe mpya", "Pakia audio", "Jumbe zangu", "Hariri Kuhusu Sisi",
+                     "Jinsi ya kuweka ujumbe", "Zinasubiri audio", "Nuru Gizani"):
             self.assertIn(text, page)
 
     def test_login_lands_on_dashboard(self):
@@ -95,3 +96,49 @@ class DashboardAndUploadPageTests(TestCase):
         r = self.client.get(reverse("admin:catalog_content_row_upload_audio", args=[self.item.pk]))
         self.assertEqual(r.status_code, 302)
         self.assertIn(f"?content={self.item.pk}", r["Location"])
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
+class SimpleContentFormTests(TestCase):
+    """The one-page form: two buttons publish or keep a draft, and the technical fields fill themselves."""
+
+    def setUp(self):
+        self.client.force_login(User.objects.create_superuser("admin@example.com", "x", full_name="A"))
+        self.cat = factories.category()
+
+    def post(self, button, **extra):
+        data = {"title": "Mungu Hajakuacha", "category": self.cat.pk, "scripture_reference": "Zaburi 30:5",
+                "scripture_text": "Kilio huja usiku, furaha asubuhi.", "body": "<p>Usiku si mwisho wa hadithi yako.</p>",
+                "access_level": "free", "publish_at_0": "2026-01-01", "publish_at_1": "08:00:00",
+                "kind": "devotional", "order_in_series": "0", button: "1", **extra}
+        return self.client.post(reverse("admin:catalog_content_add"), data)
+
+    def test_page_shows_only_the_simple_fields_and_two_buttons(self):
+        page = self.client.get(reverse("admin:catalog_content_add")).content.decode()
+        for text in ("Kichwa cha ujumbe", "Mfululizo (si lazima)", "Nani anasoma?", "Wote (bure)", "Wanachama tu",
+                     "Mipangilio ya ziada", 'name="_publish"', 'name="_draft"', "Hifadhi rasimu", "Chapisha"):
+            self.assertIn(text, page)
+        self.assertNotIn('name="_addanother"', page)
+
+    def test_chapisha_publishes_and_fills_summary_and_share_text(self):
+        r = self.post("_publish")
+        self.assertRedirects(r, reverse("admin:catalog_content_changelist"))
+        item = factories.Content.objects.get(title="Mungu Hajakuacha")
+        self.assertEqual(item.status, "published")
+        self.assertEqual(item.summary, "Usiku si mwisho wa hadithi yako.")
+        self.assertEqual(item.share_excerpt, "Kilio huja usiku, furaha asubuhi.")
+        self.assertTrue(item.slug)
+
+    def test_hifadhi_rasimu_keeps_it_out_of_the_app(self):
+        self.post("_draft")
+        self.assertEqual(factories.Content.objects.get(title="Mungu Hajakuacha").status, "draft")
+
+    def test_a_refused_audio_upload_shows_a_message_instead_of_a_server_error(self):
+        from unittest import mock
+        audio = SimpleUploadedFile("kitabu.mp3", b"ID3", content_type="audio/mpeg")
+        with mock.patch("django.db.models.fields.files.FieldFile.save", side_effect=OSError("EntityTooLarge")):
+            r = self.post("_publish", audio_file=audio)
+        self.assertEqual(r.status_code, 302)
+        self.assertFalse(factories.Content.objects.filter(title="Mungu Hajakuacha").exists())
+        page = self.client.get(r["Location"]).content.decode()
+        self.assertIn("Audio haikupakiwa", page)

@@ -21,7 +21,7 @@ AUDIO_ACCEPT = "audio/*," + ",".join(AUDIO_EXTENSIONS)
 
 
 def max_audio_mb():
-    return int(getattr(settings, "AUDIO_MAX_MB", 80))
+    return int(getattr(settings, "AUDIO_MAX_MB", 50))
 
 
 _SCRIPT = """
@@ -107,21 +107,21 @@ CONTENT_LABELS = {
     "slug": "Kiungo (slug)",
     "kind": "Aina",
     "category": "Idara",
-    "series": "Series (si lazima)",
-    "order_in_series": "Nafasi ndani ya series",
+    "series": "Mfululizo (si lazima)",
+    "order_in_series": "Nafasi ndani ya mfululizo",
     "author": "Mwandishi / Mhubiri",
     "topics": "Mada",
-    "cover_image": "Picha ya juu (si lazima)",
-    "scripture_reference": "Andiko (mf. Zaburi 30:5)",
-    "scripture_text": "Maneno ya andiko",
+    "cover_image": "Picha ya juu",
+    "scripture_reference": "Andiko la Biblia",
+    "scripture_text": "Maneno ya andiko (si lazima)",
     "summary": "Muhtasari mfupi",
     "body": "Ujumbe wenyewe",
     "application": "Matumizi / Tafakari",
-    "prayer": "Sala",
-    "audio_file": "Faili la audio",
+    "prayer": "Maombi (si lazima)",
+    "audio_file": "Audio (si lazima)",
     "audio_url": "AU link ya audio iliyo mtandaoni",
     "audio_duration_seconds": "Urefu (sekunde)",
-    "access_level": "Nani anaweza kusoma",
+    "access_level": "Nani anasoma?",
     "price": "Bei ya kununua peke yake (TZS)",
     "share_excerpt": "Kipande cha kushiriki",
     "status": "Hali",
@@ -129,14 +129,28 @@ CONTENT_LABELS = {
     "is_featured": "Weka mbele (featured)",
 }
 CONTENT_HELP = {
+    "title": 'Kifupi na kinachovutia, mfano: "Mungu Hajakuacha".',
+    "category": "Ujumbe utaonekana chini ya idara hii kwenye app.",
+    "series": "Chagua tu kama ujumbe ni sehemu ya mfululizo (mfano: Biblia kwa Sauti).",
+    "scripture_reference": "Mfano: Yohana 3:16",
+    "body": "Andika au bandika ujumbe wenyewe hapa.",
+    "cover_image": "Si lazima. Bila picha, app inatumia picha ya idara.",
     "slug": "Inajazwa yenyewe kutoka kichwa. Usiibadilishe baada ya kuchapisha.",
-    "summary": "Mistari 1-2 inayoonekana kwenye kadi ya ujumbe.",
+    "summary": "Si lazima: ukiacha tupu, inachukuliwa kutoka mwanzo wa ujumbe.",
     "publish_at": "Weka tarehe ya baadaye ili ujumbe ujitokeze wenyewe siku hiyo.",
     "status": "Rasimu haionekani kwenye app. Chagua 'Imechapishwa' ili ionekane (kuanzia tarehe iliyo juu).",
-    "access_level": "Bure: wote. Wanachama: wenye usajili. Premium: wenye Premium au walionunua.",
+    "access_level": "Wote: kila mtu anasoma bure. Wanachama: wenye usajili tu.",
     "audio_duration_seconds": "Unajazwa wenyewe ukichagua faili.",
     "price": "Acha 0 kama hauuzwi peke yake.",
-    "share_excerpt": "Si lazima: maneno yanayotumwa mtu akishiriki ujumbe.",
+    "share_excerpt": "Si lazima: ukiacha tupu, andiko ndilo linashirikiwa.",
+    "audio_file": "",
+    "application": "Si lazima: jinsi msomaji anavyoweza kutumia ujumbe huu leo.",
+    "audio_url": "Si lazima: tumia tu kama audio iko mtandaoni tayari badala ya kupakia faili.",
+    "author": "Si lazima.",
+    "kind": "Acha \"Ibada\" kwa ujumbe wa kawaida.",
+    "order_in_series": "Kwa mfululizo tu: 1, 2, 3… huamua mpangilio.",
+    "topics": "Si lazima: husaidia kutafuta.",
+    "is_featured": "Ujumbe uliowekwa mbele unaonekana juu kwenye Home.",
 }
 
 

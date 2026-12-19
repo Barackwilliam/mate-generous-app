@@ -1,0 +1,23 @@
+{% load i18n admin_urls %}
+{# Two plain buttons instead of Django's four: readers see the message only after "Chapisha". #}
+<div {% if not is_popup %}id="submit-row"{% endif %} class="relative mt-16 z-20 ks-submit">
+    <div class="{% if not is_popup %}lg:bottom-0 lg:fixed lg:left-0 lg:right-0{% endif %}" {% if not is_popup %}x-bind:class="{'xl:left-0': !sidebarDesktopOpen, 'xl:left-72': sidebarDesktopOpen}"{% endif %}>
+        <div class="bg-white dark:bg-gray-900 {% if not is_popup %}lg:border-t lg:py-4 relative scrollable-top lg:px-8 dark:border-gray-800{% endif %}">
+            {% if storage_warning %}<p class="ks-warn">{{ storage_warning }}</p>{% endif %}
+            <div class="container flex flex-col-reverse gap-3 items-center mx-auto lg:flex-row-reverse">
+                <button type="submit" name="_publish" class="ks-btn ks-btn-gold">
+                    {% if kesha_published %}Hifadhi mabadiliko{% else %}Chapisha{% endif %}
+                </button>
+                <button type="submit" name="_draft" class="ks-btn ks-btn-plain">
+                    {% if kesha_published %}Ondoa kwenye app (rasimu){% else %}Hifadhi rasimu{% endif %}
+                </button>
+                {% if show_delete_link and original %}
+                    {% url opts|admin_urlname:'delete' original.pk|admin_urlquote as delete_url %}
+                    <p class="deletelink-box mr-auto w-full lg:w-auto">
+                        <a href="{% add_preserved_filters delete_url %}" class="ks-del">Futa ujumbe huu</a>
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

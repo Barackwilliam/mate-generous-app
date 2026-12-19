@@ -8,7 +8,6 @@ from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.catalog.models import Content, PublishStatus
-from apps.subscriptions.models import Subscription
 
 NO_AUDIO = Q(audio_file="") & Q(audio_url="")
 
@@ -45,15 +44,10 @@ def dashboard_callback(request, context):
             "stats": [
                 {"icon": "article", "label": "Jumbe hewani", "value": live_count,
                  "hint": "Zinaonekana kwenye app sasa"},
-                {"icon": "schedule", "label": "Zimepangwa", "hint": "Zitajitokeza zenyewe tarehe yake",
-                 "value": contents.filter(status=PublishStatus.PUBLISHED, publish_at__gt=now).count()},
-                {"icon": "edit_note", "label": "Rasimu", "hint": "Hazijachapishwa bado",
-                 "value": contents.filter(status=PublishStatus.DRAFT).count()},
-                {"icon": "group", "label": "Watumiaji", "value": User.objects.filter(is_active=True, is_staff=False).count(),
+                {"icon": "mic_off", "label": "Hazina audio", "value": live_count - with_audio,
+                 "hint": "Bonyeza Pakia audio kuziongeza"},
+                {"icon": "group", "label": "Wasomaji", "value": User.objects.filter(is_active=True, is_staff=False).count(),
                  "hint": f"+{User.objects.filter(date_joined__gte=week_ago, is_staff=False).count()} wiki hii"},
-                {"icon": "workspace_premium", "label": "Wanachama hai", "hint": "Wenye usajili unaoendelea",
-                 "value": Subscription.objects.filter(status=Subscription.Status.ACTIVE, starts_at__lte=now,
-                                                      expires_at__gt=now).values("user").distinct().count()},
             ],
             "audio": {"done": with_audio, "total": live_count,
                       "percent": round(100 * with_audio / live_count) if live_count else 0},

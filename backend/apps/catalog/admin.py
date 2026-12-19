@@ -1,4 +1,5 @@
 import json
+import logging
 
 from django.conf import settings
 from django.contrib import admin, messages
@@ -7,10 +8,13 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
+from django.utils import timezone
+from django.utils.html import strip_tags
+from django.utils.text import Truncator
 from unfold.decorators import action, display
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.contrib.forms.widgets import WysiwygWidget
-from unfold.widgets import UnfoldAdminTextareaWidget
+from unfold.widgets import UnfoldAdminRadioSelectWidget, UnfoldAdminTextareaWidget
 
 from . import importer
 from .admin_audio import AUDIO_ACCEPT, AUDIO_EXTENSIONS, ContentAdminForm, audio_error, audio_fieldset_description, max_audio_mb
@@ -81,6 +85,17 @@ class TopicAdmin(ModelAdmin):
 STATUS_COLORS = {PublishStatus.PUBLISHED: "success", PublishStatus.DRAFT: "warning", PublishStatus.ARCHIVED: "danger"}
 
 
+logger = logging.getLogger(__name__)
+
+ACCESS_LABELS = {"free": "Wote (bure)", "subscriber": "Wanachama tu", "premium": "Premium tu"}
+AUDIO_FAILED = ("Audio haikupakiwa: server ya kuhifadhi faili imeikataa. Mara nyingi ni kwa sababu faili ni kubwa "
+                "kuliko 50 MB. Punguza ukubwa (au gawanya sehemu mbili) kisha ujaribu tena.")
+
+
+class AudioUploadFailed(Exception):
+    pass
+
+
 @admin.register(Content)
 class ContentAdmin(StatusActionsMixin, ModelAdmin):
     form = ContentAdminForm
@@ -98,20 +113,72 @@ class ContentAdmin(StatusActionsMixin, ModelAdmin):
     actions_row = ["row_upload_audio"]
     actions_detail = ["detail_upload_audio"]
 
+    # One page with only what the client needs; the rest folds away under "Mipangilio ya ziada".
+    # Publishing is the two buttons at the bottom (submit_line.html), not a field.
     fieldsets = (
-        ("Msingi", {"classes": ["tab"], "fields": (
-            "title", "slug", "category", ("series", "order_in_series"), ("author", "kind"),
-            "summary", "cover_image", "topics")}),
-        ("Andiko na ujumbe", {"classes": ["tab"], "fields": (
-            "scripture_reference", "scripture_text", "body", "application", "prayer")}),
-        ("Audio", {"classes": ["tab"], "fields": ("audio_file", "audio_url", "audio_duration_seconds")}),
-        ("Uchapishaji", {"classes": ["tab"], "fields": (
-            ("status", "publish_at"), "is_featured", ("access_level", "price"), "share_excerpt")}),
+        (None, {"fields": (
+            "title", "category", "series", "scripture_reference", "scripture_text", "body", "prayer",
+            "audio_file", "access_level")}),
+        ("Mipangilio ya ziada", {"classes": ["collapse"], "fields": (
+            "publish_at", "cover_image", "summary", "application", "author", "kind", "order_in_series",
+            "topics", "is_featured", "share_excerpt", "audio_url", "audio_duration_seconds", "price", "slug")}),
     )
 
-    def get_fieldsets(self, request, obj=None):
-        return [(name, {**opts, "description": audio_fieldset_description()} if name == "Audio" else opts)
-                for name, opts in super().get_fieldsets(request, obj)]
+    def formfield_for_choice_field(self, db_field, request, **kwargs):
+        if db_field.name == "access_level":
+            kwargs["widget"] = UnfoldAdminRadioSelectWidget(radio_style=1)
+            kwargs["choices"] = [(v, ACCESS_LABELS.get(v, label)) for v, label in db_field.choices]
+        return super().formfield_for_choice_field(db_field, request, **kwargs)
+
+    def render_change_form(self, request, context, add=False, change=False, form_url="", obj=None):
+        context["kesha_published"] = bool(obj and obj.status == PublishStatus.PUBLISHED)
+        context["storage_warning"] = "" if settings.SUPABASE_S3_ENDPOINT else audio_fieldset_description()
+        return super().render_change_form(request, context, add, change, form_url, obj)
+
+    def save_model(self, request, obj, form, change):
+        # The two buttons decide whether readers see it.
+        if "_publish" in request.POST:
+            obj.status = PublishStatus.PUBLISHED
+        elif "_draft" in request.POST:
+            obj.status = PublishStatus.DRAFT
+        # Fill what the client no longer has to think about.
+        if not obj.summary and obj.body:
+            text = " ".join(strip_tags(obj.body).split())
+            obj.summary = Truncator(text).chars(200)
+        if not obj.share_excerpt and obj.scripture_text:
+            obj.share_excerpt = obj.scripture_text
+        if obj.kind == Content.Kind.DEVOTIONAL and not obj.body and (obj.audio_file or obj.audio_url):
+            obj.kind = Content.Kind.AUDIO
+        try:
+            super().save_model(request, obj, form, change)
+        except Exception as error:
+            logger.exception("Saving content %s failed", obj.pk)
+            if form.cleaned_data.get("audio_file") and "audio_file" in form.changed_data:
+                raise AudioUploadFailed(error) from error
+            raise
+
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        try:
+            return super().changeform_view(request, object_id, form_url, extra_context)
+        except AudioUploadFailed:
+            messages.error(request, AUDIO_FAILED + " Mabadiliko ya ukurasa huu hayakuhifadhiwa: yaweke tena, "
+                           "au hifadhi kwanza bila audio kisha uipakie kupitia Pakia audio.")
+            return redirect(request.get_full_path())
+
+    def response_add(self, request, obj, post_url_continue=None):
+        self._say_saved(request, obj)
+        return redirect(reverse("admin:catalog_content_changelist"))
+
+    def response_change(self, request, obj):
+        self._say_saved(request, obj)
+        return redirect(reverse("admin:catalog_content_changelist"))
+
+    def _say_saved(self, request, obj):
+        if obj.status == PublishStatus.PUBLISHED:
+            when = "" if obj.publish_at <= timezone.now() else f" kuanzia {timezone.localtime(obj.publish_at):%d/%m/%Y %H:%M}"
+            messages.success(request, f"\u201c{obj.title}\u201d imechapishwa. Inaonekana kwenye app{when}.")
+        else:
+            messages.info(request, f"\u201c{obj.title}\u201d imehifadhiwa kama rasimu. Haionekani kwenye app hadi uchapishe.")
 
     # ---- list columns
     @display(description="Ujumbe", header=True, ordering="title")
@@ -130,7 +197,12 @@ class ContentAdmin(StatusActionsMixin, ModelAdmin):
         # Plain text boxes for short fields; rich text only where formatting matters.
         if db_field.name in {"scripture_text", "summary", "share_excerpt"}:
             return db_field.formfield(widget=UnfoldAdminTextareaWidget(attrs={"rows": 3}), **kwargs)
-        return super().formfield_for_dbfield(db_field, request, **kwargs)
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        # No edit/add/view/delete icons next to Idara and Mfululizo: just a list to choose from.
+        if db_field.name in {"category", "series", "author"} and hasattr(field.widget, "can_add_related"):
+            field.widget.can_add_related = field.widget.can_change_related = False
+            field.widget.can_delete_related = field.widget.can_view_related = False
+        return field
 
     # ---- permissions for the custom pages
     def has_import_json_permission(self, request, obj=None):
@@ -158,7 +230,14 @@ class ContentAdmin(StatusActionsMixin, ModelAdmin):
             content.audio_url = ""
             duration = request.POST.get("duration", "")
             content.audio_duration_seconds = int(duration) if duration.isdigit() else None
-            content.save()
+            try:
+                content.save()
+            except Exception:
+                logger.exception("Audio upload failed for %s", content.pk)
+                if ajax:
+                    return JsonResponse({"ok": False, "error": AUDIO_FAILED}, status=502)
+                messages.error(request, AUDIO_FAILED)
+                return redirect(request.get_full_path())
             if old and old != content.audio_file.name:
                 try:
                     content.audio_file.storage.delete(old)  # the replaced recording

@@ -11,7 +11,7 @@
     <div class="kd-hero-body">
       <div class="kd-eyebrow">{{ kd.greeting }}{% if kd.name %}, {{ kd.name }}{% endif %}</div>
       <h1 class="kd-title">KESHA LA USIKU</h1>
-      <p class="kd-sub">Hapa ndipo unaongeza jumbe, audio na idara. Kila unachohifadhi kinaonekana kwenye app bila toleo jipya.</p>
+      <p class="kd-sub">Kila unachochapisha hapa kinaonekana kwenye app mara moja.</p>
       {% if kd.today %}
       <a class="kd-today" href="{% url 'admin:catalog_content_change' kd.today.pk %}">
         <span class="material-symbols-outlined">auto_stories</span>
@@ -29,23 +29,23 @@
   </div>
   {% endif %}
 
-  <h2 class="kd-h">Unataka kufanya nini?</h2>
+  <h2 class="kd-h">Unataka kufanya nini leo?</h2>
   <div class="kd-actions">
     <a class="kd-action kd-action-gold" href="{% url 'admin:catalog_content_add' %}">
-      <span class="material-symbols-outlined">add_circle</span>
-      <b>Ongeza ujumbe mpya</b><small>Andika kichwa, andiko, ujumbe na sala</small>
+      <span class="material-symbols-outlined">edit_note</span>
+      <b>Andika ujumbe mpya</b><small>Kichwa, andiko na ujumbe</small>
     </a>
     <a class="kd-action" href="{% url 'admin:catalog_content_upload_audio' %}">
       <span class="material-symbols-outlined">mic</span>
-      <b>Pakia audio</b><small>Chagua ujumbe, chagua faili, umemaliza</small>
+      <b>Pakia audio</b><small>Chagua ujumbe, chagua faili</small>
     </a>
-    <a class="kd-action" href="{% url 'admin:catalog_content_import_json' %}">
-      <span class="material-symbols-outlined">upload_file</span>
-      <b>Pakia jumbe nyingi</b><small>Faili la JSON kutoka ChatGPT</small>
+    <a class="kd-action" href="{% url 'admin:catalog_content_changelist' %}">
+      <span class="material-symbols-outlined">article</span>
+      <b>Jumbe zangu</b><small>Tazama na hariri ulizoandika</small>
     </a>
-    <a class="kd-action" href="{% url 'admin:catalog_category_add' %}">
-      <span class="material-symbols-outlined">category</span>
-      <b>Ongeza idara</b><small>Inatokea kwenye app mara moja</small>
+    <a class="kd-action" href="{% url 'admin:catalog_aboutpage_changelist' %}">
+      <span class="material-symbols-outlined">person</span>
+      <b>Hariri Kuhusu Sisi</b><small>Picha, hadithi na mawasiliano</small>
     </a>
   </div>
 
@@ -58,13 +58,16 @@
       <div class="kd-stat-hint">{{ s.hint }}</div>
     </div>
     {% endfor %}
-    <div class="kd-stat">
-      <span class="material-symbols-outlined">graphic_eq</span>
-      <div class="kd-stat-value">{{ kd.audio.done }}<small> / {{ kd.audio.total }}</small></div>
-      <div class="kd-stat-label">Jumbe hewani zenye audio</div>
-      <div class="kd-bar"><i style="width: {{ kd.audio.percent }}%"></i></div>
-    </div>
   </div>
+
+  <section class="kd-steps">
+    <h3>Jinsi ya kuweka ujumbe</h3>
+    <ol>
+      <li><span>Bonyeza <b>Andika ujumbe mpya</b>.</span></li>
+      <li><span>Jaza kichwa, chagua idara, kisha andika au bandika ujumbe. Audio ni hiari.</span></li>
+      <li><span>Bonyeza <b>Chapisha</b>. Ujumbe unaonekana kwenye app papo hapo. Hujamaliza? Bonyeza <b>Hifadhi rasimu</b>.</span></li>
+    </ol>
+  </section>
 
   <div class="kd-cols">
     <section class="kd-card">
@@ -79,24 +82,6 @@
       {% endfor %}
     </section>
 
-    <section class="kd-card">
-      <header><span class="material-symbols-outlined">event_upcoming</span><h3>Zinazokuja</h3></header>
-      {% for c in kd.upcoming %}
-      <a class="kd-row" href="{% url 'admin:catalog_content_change' c.pk %}">
-        <div class="kd-row-main"><b>{{ c.title }}</b><small>{{ c.category.name }}</small></div>
-        <span class="kd-date">{{ c.publish_at|date:"j M" }}<small>{{ c.publish_at|date:"H:i" }}</small></span>
-      </a>
-      {% empty %}
-      <p class="kd-empty">Hakuna ujumbe uliopangwa. Weka tarehe ya baadaye kwenye "Lini uonekane" ili ujumbe ujitokeze wenyewe.</p>
-      {% endfor %}
-      <header class="kd-sub-h"><span class="material-symbols-outlined">history</span><h3>Ulizobadilisha karibuni</h3></header>
-      {% for c in kd.recent %}
-      <a class="kd-row" href="{% url 'admin:catalog_content_change' c.pk %}">
-        <div class="kd-row-main"><b>{{ c.title }}</b><small>{{ c.get_status_display }} · {{ c.updated_at|date:"j M, H:i" }}</small></div>
-        <span class="material-symbols-outlined kd-chev">chevron_right</span>
-      </a>
-      {% endfor %}
-    </section>
   </div>
 </div>
 {% endblock %}
