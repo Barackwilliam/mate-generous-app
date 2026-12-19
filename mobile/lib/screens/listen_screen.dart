@@ -66,7 +66,7 @@ class ListenScreen extends StatelessWidget {
                 if (audio.error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text(isOffline(audio.error!) ? s.audioNeedsNet : s.audioFailed,
+                    child: Text(isOffline(audio.error!) ? s.audioNeedsNet : (isServerBusy(audio.error!) ? s.serverWaking : s.audioFailed),
                         textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                   ),
                 const SizedBox(height: 14),

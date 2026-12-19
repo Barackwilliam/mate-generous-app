@@ -11,10 +11,15 @@ import 'art.dart';
 
 String errorText(S s, Object e) {
   final msg = e is ApiException ? e.message : e.toString();
-  return switch (msg) { 'offline' => s.offline, 'slow' => s.slow, _ => msg };
+  return switch (msg) { 'offline' => s.offline, 'slow' || 'server' => s.serverWaking, _ => msg };
 }
 
-bool isOffline(Object e) => e is ApiException && (e.message == 'offline' || e.message == 'slow');
+/// The phone itself has no internet.
+bool isOffline(Object e) => e is ApiException && e.message == 'offline';
+
+/// The phone is online but the server did not answer in time (a free server
+/// waking up, a restart): worth trying again by itself.
+bool isServerBusy(Object e) => e is ApiException && (e.message == 'slow' || e.message == 'server');
 
 void openReader(BuildContext context, String slug) {
   Navigator.of(context).push(MaterialPageRoute(builder: (_) => ReaderScreen(slug: slug)));
@@ -561,9 +566,9 @@ class ErrorRetry extends StatelessWidget {
       child: SingleChildScrollView(
         child: StateCard(
           image: Img.offline,
-          icon: const Icon(Icons.wifi_off_rounded),
-          title: isOffline(error) ? s.turnOnInternet : errorText(s, error),
-          subtitle: isOffline(error) ? s.firstDownloadNeedsNet : null,
+          icon: Icon(isOffline(error) ? Icons.wifi_off_rounded : Icons.cloud_sync_outlined),
+          title: isOffline(error) ? s.turnOnInternet : (isServerBusy(error) ? s.serverWakingTitle : errorText(s, error)),
+          subtitle: isOffline(error) ? s.firstDownloadNeedsNet : (isServerBusy(error) ? s.serverWaking : null),
           action: s.retry,
           onAction: onRetry,
         ),

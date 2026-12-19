@@ -25,12 +25,17 @@ class ApiException implements Exception {
 /// screens can show the fresh copy. A sleeping server or no network never
 /// blocks a screen that has been opened before.
 class ApiClient {
-  ApiClient({http.Client? client, String? baseUrl, CacheStore? cache})
+  ApiClient({http.Client? client, String? baseUrl, CacheStore? cache, this.hasInternet})
       : _http = client ?? http.Client(),
         _base = (baseUrl ?? AppConfig.apiBaseUrl).replaceAll(RegExp(r'/$'), ''),
         _cache = cache ?? FileCacheStore();
 
   final CacheStore _cache;
+
+  /// Tells a phone with no internet apart from a server that could not be
+  /// reached (asleep, restarting, blocked). Without it, every failure counts
+  /// as no internet.
+  final Future<bool> Function()? hasInternet;
 
   /// Ticks whenever a background refresh brought newer data.
   final revision = ValueNotifier<int>(0);
@@ -184,13 +189,22 @@ class ApiClient {
     } on TimeoutException {
       throw ApiException('slow');
     } catch (_) {
+      final online = hasInternet;
+      if (online != null && await online().catchError((_) => false)) throw ApiException('server');
       throw ApiException('offline');
     }
 
     if (res.statusCode == 401 && retry && _refresh != null && await _refreshAccess()) {
       return _send(method, path, body: body, query: query, retry: false);
     }
-    final decoded = res.body.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
+    final dynamic decoded;
+    try {
+      decoded = res.body.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
+    } on FormatException {
+      // Render answers with an HTML page while the server is starting or down.
+      throw ApiException(res.statusCode >= 500 || res.statusCode < 400 ? 'server' : 'HTTP ${res.statusCode}', status: res.statusCode);
+    }
+    if (res.statusCode >= 500 && decoded is! Map) throw ApiException('server', status: res.statusCode);
     if (res.statusCode >= 400) {
       throw ApiException(_errorText(decoded), status: res.statusCode);
     }

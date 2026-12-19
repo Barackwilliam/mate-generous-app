@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -24,6 +26,8 @@ class _LiveDataState<T> extends State<LiveData<T>> {
   T? _data;
   Object? _error;
   bool _has = false;
+  int _autoTries = 0;
+  Timer? _retry;
   late final AppState _app;
 
   @override
@@ -49,6 +53,7 @@ class _LiveDataState<T> extends State<LiveData<T>> {
   @override
   void dispose() {
     _app.api.revision.removeListener(_quietReload);
+    _retry?.cancel();
     super.dispose();
   }
 
@@ -65,7 +70,16 @@ class _LiveDataState<T> extends State<LiveData<T>> {
       });
     } catch (e) {
       if (!mounted) return;
-      if (!_has) setState(() => _error = e);
+      if (_has) return;
+      setState(() => _error = e);
+      // A sleeping server wakes within a minute or two: try again by itself.
+      if (isServerBusy(e) && _autoTries < 3) {
+        _autoTries++;
+        _retry?.cancel();
+        _retry = Timer(const Duration(seconds: 8), () {
+          if (mounted && !_has) _reload();
+        });
+      }
     }
   }
 
@@ -76,6 +90,7 @@ class _LiveDataState<T> extends State<LiveData<T>> {
       return ErrorRetry(
         error: _error!,
         onRetry: () {
+          _retry?.cancel();
           setState(() => _error = null);
           _reload();
         },

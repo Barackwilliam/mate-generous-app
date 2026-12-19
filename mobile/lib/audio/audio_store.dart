@@ -86,6 +86,7 @@ class AudioStore extends ChangeNotifier {
     try {
       final items = await api.contents(audioOnly: true);
       wanted = items.where((c) => !c.isLocked).take(autoCount).map((c) => c.slug).toList();
+      offline = false; // the server answered, so the phone is online
     } catch (_) {
       return;
     }
@@ -134,7 +135,7 @@ class AudioStore extends ChangeNotifier {
       return true;
     } catch (e) {
       if (e is SocketException || e is http.ClientException || e is TimeoutException ||
-          (e is ApiException && (e.message == 'offline' || e.message == 'slow'))) {
+          (e is ApiException && e.message == 'offline')) {
         if (!offline) {
           offline = true;
           notifyListeners();

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,7 +24,7 @@ Future<void> main() async {
     androidNotificationChannelName: 'Kesha la Usiku',
     androidNotificationOngoing: true,
   );
-  final api = ApiClient();
+  final api = ApiClient(hasInternet: _hasInternet);
   final state = AppState(api);
   runApp(MultiProvider(
     providers: [
@@ -32,6 +33,18 @@ Future<void> main() async {
     ],
     child: const MateGenerousApp(showSplash: true),
   ));
+}
+
+/// True when the phone can reach the internet at all (a name lookup works),
+/// so a failed request to our server is not shown as "no internet".
+Future<bool> _hasInternet() async {
+  for (final host in ['google.com', 'cloudflare.com']) {
+    try {
+      final found = await InternetAddress.lookup(host).timeout(const Duration(seconds: 5));
+      if (found.isNotEmpty) return true;
+    } catch (_) {}
+  }
+  return false;
 }
 
 class MateGenerousApp extends StatelessWidget {

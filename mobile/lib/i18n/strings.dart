@@ -317,6 +317,9 @@ class S {
   // Errors
   String get retry => _('Jaribu tena', 'Try again');
   String get offline => _('Hakuna mtandao. Jaribu tena.', 'No connection. Please try again.');
+  String get serverWakingTitle => _('Seva inaamka', 'The server is waking up');
+  String get serverWaking => _('Intaneti yako iko sawa; seva yetu ilikuwa imelala. Tunajaribu tena wenyewe, subiri kidogo.',
+      'Your internet is fine; our server was asleep. We are trying again for you, please wait a moment.');
   String get slow => _('Seva inachelewa kujibu. Jaribu tena baada ya muda mfupi.',
       'The server is slow to respond. Try again in a moment.');
 }
