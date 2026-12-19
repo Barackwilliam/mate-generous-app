@@ -148,31 +148,64 @@ class _DawnPainter extends CustomPainter {
   bool shouldRepaint(_DawnPainter old) => old.crossLight != crossLight || old.crossX != crossX;
 }
 
-/// Category styling: its accent colour and icon, both set by the admin.
+/// Category styling: a line icon and a soft accent colour per department.
+/// Known departments are matched by slug, then by the admin's icon name
+/// (old keys and Material names); anything new still gets a book icon and a
+/// colour of its own, so the grid never shows the same placeholder twice.
 class CategoryStyle {
-  CategoryStyle(this.accent, this.iconKey);
+  const CategoryStyle(this.accent, this.glyph);
   final Color accent;
-  final String iconKey;
+  final IconData? glyph; // null = the cross
 
-  factory CategoryStyle.of(CategoryRef c) => CategoryStyle(parseHex(c.accentHex, Palette.gold), c.icon);
+  factory CategoryStyle.of(CategoryRef c) {
+    final key = _bySlug[c.slug] ?? _byIcon[c.icon] ?? '';
+    final look = _looks[key];
+    final accent = parseHex(c.accentHex, look?.$2 ?? _spare[c.slug.hashCode.abs() % _spare.length]);
+    return CategoryStyle(accent, key == 'cross' ? null : (look?.$1 ?? Icons.auto_stories_outlined));
+  }
 
   Widget icon({double size = 24, Color? color}) {
     final c = color ?? accent;
-    if (iconKey == 'cross') return CrossIcon(size: size, color: c);
-    return Icon(_icons[iconKey] ?? Icons.auto_stories_outlined, size: size, color: c);
+    if (glyph == null) return CrossIcon(size: size, color: c);
+    return Icon(glyph, size: size, color: c);
   }
 
-  static const _icons = {
-    'sunrise': Icons.wb_twilight_outlined,
-    'heart': Icons.favorite_border_rounded,
-    'family': Icons.family_restroom_outlined,
-    'book': Icons.menu_book_outlined,
-    'eye': Icons.visibility_outlined,
-    'mic': Icons.mic_none_rounded,
-    'people': Icons.groups_outlined,
-    'hands': Icons.volunteer_activism_outlined,
-    'school': Icons.school_outlined,
+  static const _looks = <String, (IconData?, Color)>{
+    'cross': (null, Color(0xFFF2B544)),
+    'sunrise': (Icons.wb_twilight_outlined, Color(0xFFF08C4A)),
+    'heart': (Icons.volunteer_activism_outlined, Color(0xFF4FB6A8)),
+    'family': (Icons.family_restroom_outlined, Color(0xFFE7799B)),
+    'book': (Icons.menu_book_outlined, Color(0xFF5B9BE6)),
+    'eye': (Icons.history_edu_outlined, Color(0xFFA08CF0)),
+    'mic': (Icons.mic_none_rounded, Color(0xFF6CC28A)),
+    'people': (Icons.groups_outlined, Color(0xFF4FA3D9)),
+    'hands': (Icons.church_outlined, Color(0xFFA9C95C)),
+    'books': (Icons.auto_stories_outlined, Color(0xFFD9A35A)),
+    'school': (Icons.school_outlined, Color(0xFF8C9AF2)),
   };
+
+  static const _bySlug = {
+    'kesha-la-usiku': 'cross', 'asubuhi-ya-tumaini': 'sunrise', 'weary-souls': 'heart',
+    'marriage-family': 'family', 'bible-study': 'book', 'unabii': 'eye', 'sermons': 'mic',
+    'leadership': 'people', 'prayer': 'hands', 'books': 'books', 'courses': 'school',
+  };
+
+  // The admin's icon field: our own keys plus the Material names it may hold.
+  static const _byIcon = {
+    'cross': 'cross', 'nights_stay': 'cross', 'church': 'hands',
+    'sunrise': 'sunrise', 'wb_sunny': 'sunrise', 'wb_twilight': 'sunrise',
+    'heart': 'heart', 'favorite': 'heart',
+    'family': 'family', 'family_restroom': 'family',
+    'book': 'book', 'bible': 'book', 'menu_book': 'book',
+    'eye': 'eye', 'visibility': 'eye',
+    'mic': 'mic', 'record_voice_over': 'mic',
+    'people': 'people', 'groups': 'people',
+    'hands': 'hands', 'volunteer_activism': 'hands',
+    'books': 'books', 'auto_stories': 'books',
+    'school': 'school',
+  };
+
+  static const _spare = [Color(0xFF5B9BE6), Color(0xFF6CC28A), Color(0xFFE7799B), Color(0xFFD9A35A), Color(0xFF8C9AF2), Color(0xFF4FB6A8)];
 }
 
 /// Pictures that ship inside the app (assets/images).

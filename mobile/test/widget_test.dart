@@ -377,7 +377,7 @@ void main() {
     tallPhone(tester);
     routes['/api/auth/me/'] = {'email': 'neema@example.com', 'full_name': 'Neema Joseph'};
     routes['/api/subscriptions/me/'] = {'tier': null, 'expires_at': null, 'history': []};
-    SharedPreferences.setMockInitialValues({'refresh': 'r', 'access': 'a'});
+    SharedPreferences.setMockInitialValues({'lang': 'sw', 'refresh': 'r', 'access': 'a'});
     final state = AppState(fakeApi());
     await state.load();
     expect(state.isMember, isFalse);
@@ -392,7 +392,7 @@ void main() {
   test('a member is recognised from the subscription engine', () async {
     routes['/api/auth/me/'] = {'email': 'neema@example.com', 'full_name': 'Neema Joseph'};
     routes['/api/subscriptions/me/'] = {'tier': 'standard', 'expires_at': '2027-11-20T18:00:00Z', 'history': []};
-    SharedPreferences.setMockInitialValues({'refresh': 'r', 'access': 'a'});
+    SharedPreferences.setMockInitialValues({'lang': 'sw', 'refresh': 'r', 'access': 'a'});
     final state = AppState(fakeApi());
     await state.load();
     expect(state.isMember, isTrue);
@@ -401,7 +401,7 @@ void main() {
   });
 
   test('offline-first: a saved copy is served when the server is unreachable', () async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'lang': 'sw'});
     final cache = MemoryCacheStore();
     await fakeApi(cache: cache).home(); // first run online: saved on the phone
     final offline = fakeApi(cache: cache, offline: true);
@@ -410,7 +410,7 @@ void main() {
   });
 
   test('prefetch downloads home, departments and every message for offline reading', () async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'lang': 'sw'});
     final cache = MemoryCacheStore();
     routes['/api/contents/'] = {'next': null, 'results': [card('leo', 'Kilio Hudumu Usiku Mmoja'), card('funge', 'Nuru Gizani')]};
     routes['/api/series/'] = {'next': null, 'results': []};
@@ -422,7 +422,7 @@ void main() {
   });
 
   test('a saved copy shows at once, and a newer server answer is announced', () async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'lang': 'sw'});
     final cache = MemoryCacheStore();
     final api = fakeApi(cache: cache);
     await api.categories();
@@ -443,6 +443,13 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getDouble('fontScale'), AppState.maxFont);
   });
+  test('a new install starts in English until the reader picks Kiswahili', () async {
+    SharedPreferences.setMockInitialValues({});
+    final state = AppState(fakeApi());
+    await state.load();
+    expect(state.lang, 'en');
+  });
+
   test('nightly reminder: on at 21:00 by default, follows the language and can be switched off', () async {
     final calls = <MethodCall>[];
     const channel = MethodChannel('kesha/reminder-test');
@@ -450,7 +457,7 @@ void main() {
       calls.add(call);
       return call.method == 'requestPermission' ? true : null;
     });
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'lang': 'sw'});
     final state = AppState(fakeApi(), reminder: const NightlyReminder(channel));
     await state.load();
     final first = calls.firstWhere((c) => c.method == 'set').arguments as Map;
@@ -478,7 +485,7 @@ void main() {
     routes['/api/auth/me/'] = {'email': 'neema@example.com', 'full_name': 'Neema Joseph'};
     routes['/api/subscriptions/me/'] = {'tier': null, 'expires_at': null, 'history': []};
     routes['/api/auth/me/delete/'] = {};
-    SharedPreferences.setMockInitialValues({'refresh': 'r', 'access': 'a'});
+    SharedPreferences.setMockInitialValues({'lang': 'sw', 'refresh': 'r', 'access': 'a'});
     final state = AppState(fakeApi());
     await state.load();
     await tester.pumpWidget(page(state, const AccountScreen()));

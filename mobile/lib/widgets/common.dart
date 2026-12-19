@@ -462,36 +462,34 @@ class DeptTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = DeptLook.of(category);
+    final st = CategoryStyle.of(category);
     return Semantics(
       button: true,
       label: label,
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: look.colors),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
-          boxShadow: [BoxShadow(color: look.colors.last.withValues(alpha: 0.45), blurRadius: 14, offset: const Offset(0, 6))],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(18),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
-              child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                Expanded(child: Image.asset(look.iconPath, fit: BoxFit.contain)),
-                const SizedBox(height: 6),
-                Text(label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14.5, height: 1.15,
-                        shadows: [Shadow(color: Colors.black38, blurRadius: 4, offset: Offset(0, 1))])),
-              ]),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(children: [
+            Container(
+              width: 70,
+              height: 70,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: st.accent.withValues(alpha: 0.14),
+                border: Border.all(color: st.accent.withValues(alpha: 0.35), width: 1.5),
+              ),
+              child: st.icon(size: 30),
             ),
-          ),
+            const SizedBox(height: 9),
+            Text(label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, height: 1.2)),
+          ]),
         ),
       ),
     );

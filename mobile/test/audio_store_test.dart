@@ -122,7 +122,7 @@ void main() {
       net.online = false;
       await store.syncLatest();
     });
-    final state = AppState(store.api);
+    final state = AppState(store.api)..lang = 'sw';
     tester.view.physicalSize = const Size(390 * 3, 2600 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -143,7 +143,7 @@ void main() {
     SharedPreferences.setMockInitialValues({'lang': 'sw'});
     final net = Net()..online = false;
     final store = storeFor(net);
-    final state = AppState(store.api);
+    final state = AppState(store.api)..lang = 'sw';
     await tester.pumpWidget(MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: state),

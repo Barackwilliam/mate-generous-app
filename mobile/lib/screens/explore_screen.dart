@@ -10,8 +10,8 @@ import '../widgets/shell.dart';
 import 'category_screen.dart';
 import 'search_screen.dart';
 
-/// Every department the admin has published, as the template's grid of
-/// glossy tiles, in the admin's order.
+/// Every department the admin has published, as a grid of icon circles,
+/// in the admin's order.
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
 
@@ -54,9 +54,9 @@ class ExploreScreen extends StatelessWidget {
                     crossAxisCount: 3,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.92,
+                    mainAxisSpacing: 14,
+                    crossAxisSpacing: 8,
+                    childAspectRatio: 0.8,
                     children: [
                       for (final c in cats)
                         DeptTile(category: c, label: c.label(s.en), onTap: () => push(context, CategoryScreen.forCategory(c))),

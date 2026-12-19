@@ -265,7 +265,7 @@ class _DeptGrid extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                     child: Row(children: [
-                      CategoryStyle.of(c).icon(size: 20, color: p.text),
+                      CategoryStyle.of(c).icon(size: 20),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(c.label(s.en),

@@ -99,7 +99,7 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 - Bei za plans zinatoka admin (sio kwenye app), kwa uamuzi wa mteja.
 - Jina la app ni **Kesha la Usiku**; header: ☰ kushoto, jina katikati, 🔍 kulia; SW/EN ndogo kwenye menyu, sio juu (mrejesho wa mteja).
 - Kushiriki ujumbe ni kwa wenye usajili hai tu (mrejesho wa mteja).
-- Muonekano ni **flat slate-navy** (kama sampuli ya "Today in the Word" ya mteja; Des 2026, baada ya management kusema ya zamani ilionekana "AI tupu"): rangi tambarare bila gradient, maandishi meupe, dhahabu `F2B544` kwa vitufe. Home: kadi ya "Neno la Leo" (andiko + kadi nyeupe ya kichwa), safu za orodha, vigae vya Makundi, kadi ya "Kutoka kwa Mchungaji"; nav ya chini tambarare yenye maandishi makubwa (NYUMBANI · MAKUNDI · SIKILIZA · MAKTABA). Picha za AI zimeondolewa; picha za `assets/images` ni flat (zinazalishwa kwa HTML+SVG). Msomaji ni cream kwa default.
+- Muonekano ni **flat slate-navy** (kama sampuli ya "Today in the Word" ya mteja; Des 2026, baada ya management kusema ya zamani ilionekana "AI tupu"): rangi tambarare bila gradient, maandishi meupe, dhahabu `F2B544` kwa vitufe. Home: kadi ya "Neno la Leo" (andiko + kadi nyeupe ya kichwa), safu za orodha, vigae vya Makundi, kadi ya "Kutoka kwa Mchungaji"; nav ya chini tambarare yenye maandishi makubwa (NYUMBANI · MAKUNDI · SIKILIZA · MAKTABA). Makundi/Gundua: duara 3 kwa mstari, kila idara na ikoni na rangi yake (`CategoryStyle` kwenye `art.dart`: kwanza slug, kisha jina la ikoni la admin, mfano `nights_stay` → msalaba; idara mpya inapata kitabu + rangi ya akiba). Picha za AI zimeondolewa; picha za `assets/images` ni flat (zinazalishwa kwa HTML+SVG). Msomaji ni cream kwa default.
 - Splash: anga la navy + nyota, jina kwa Cinzel juu, logo ya mteja katikati, Zaburi 119:105 chini. Jina la app linaandikwa kwa Cinzel kila mahali.
 - **Mwezi wa bure:** kila akaunti mpya inapata premium bure (plan `free-trial` "Mwezi wa bure", siku 30, `is_active=False` ili isiuzwe), mara moja tu kwa akaunti. Siku zinabadilishwa kwenye dashibodi (Plans); 0 inazima. API `/api/subscriptions/me/` inarudisha `is_trial`; Uanachama inaonyesha siku zilizobaki. Akaunti za zamani hazipati.
 - Dashibodi ya admin ni Unfold yenye muonekano wa Kesha: usiku (dark) kwa default, zambarau + dhahabu, Cinzel, Kiswahili kote. `static/kesha/theme.css` inazalishwa na `scripts/make_admin_theme.py` (rangi za kijivu za Unfold → zambarau; iendeshwe tena Unfold ikisasishwa); `admin.css` ina brand, login (`kl-*`), kadi za orodha kwenye simu na `kd-*`/`ku-*`; `admin.js` inaweka usiku mara ya kwanza, jina kwenye sidebar, na upau wa chini wa simu (Mwanzo · Jumbe · ➕ · Audio · Menyu). Tafsiri za maneno ya Unfold ziko `locale/sw` (`.mo` inajengwa na `scripts/compile_po.py`). Hakuna ikoni ya mwezi (swichi ya usiku inaonyesha nusu duara).
@@ -118,7 +118,7 @@ Codemagic (kundi `android_signing`, secure): `CM_KEYSTORE`, `CM_KEYSTORE_PASSWOR
 ## 📐 Conventions
 - Naming: Python `snake_case`; Dart `camelCase` kwa variables, `PascalCase` kwa classes/widgets.
 - Mtindo wa code: maneno yote ya UI yapitie `context.s` (`lib/i18n/strings.dart`), rangi zipitie `context.pal`; data ya skrini ipitie `LiveData` ili ijisasishe kutoka cache.
-- Lugha ya UI: Kiswahili (default) na Kiingereza; maudhui yanabaki lugha yaliyoandikwa.
+- Lugha ya UI: **Kiingereza ni default** (uamuzi wa mtumiaji, Des 2026) kwa anayefungua app mara ya kwanza; Kiswahili kinachaguliwa kwenye menyu na kinakumbukwa. Maudhui yanabaki lugha yaliyoandikwa. Tests za UI zinaweka `lang: 'sw'` wazi.
 - Git workflow: kazi kwenye branch `claude/eloquent-wright-9fvnov`; push inakwenda kwenye branch hiyo **na** `main` kwa pamoja (Render na Codemagic zinadeploy kutoka hapo). Commit author: anwani ya GitHub noreply.
 - Tests: backend `manage.py test`, app `flutter test` (pamoja na test ya simu ndogo 360px kwa SW na EN) zipite kabla ya push; hakuna GitHub Actions (iliondolewa: account ilifungwa kwa billing), kwa hiyo tests zinaendeshwa hapa kabla ya kila push.
 - Epuka: ku-commit `.env`, `key.properties`, `*.jks`; golden tests kwenye repo (zinatofautiana kati ya Linux na Mac ya Codemagic); jina "Mate Generous" kwenye UI; picha za mwezi.
@@ -153,4 +153,4 @@ Inaendelea:
 4. Kuweka Supabase Storage na Brevo kwenye Render (lazima kabla ya kupakia audio); email za testers kwenye Codemagic.
 5. Kupakia maudhui (archive ya nyuma + idara zote) na audio (sauti ya mchungaji au Azure TTS).
 
-Ilisasishwa mwisho: 2026-12-14
+Ilisasishwa mwisho: 2026-12-19

@@ -21,7 +21,7 @@ class AppState extends ChangeNotifier {
   AppUser? user;
   ThemeMode themeMode = ThemeMode.dark;
   double fontScale = 1.0;
-  String lang = 'sw';
+  String lang = 'en';
 
   /// "standard", "premium", or null (free). Used for member-only features such as sharing.
   String? tier;
@@ -40,7 +40,7 @@ class AppState extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     themeMode = ThemeMode.values[prefs.getInt('themeMode') ?? ThemeMode.dark.index];
     fontScale = prefs.getDouble('fontScale') ?? 1.0;
-    lang = prefs.getString('lang') ?? 'sw';
+    lang = prefs.getString('lang') ?? 'en';
     readerLight = prefs.getBool('readerLight') ?? true;
     reminderOn = prefs.getBool('reminderOn') ?? true;
     reminderHour = prefs.getInt('reminderHour') ?? NightlyReminder.defaultHour;
@@ -59,7 +59,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> setLang(String value) async {
-    lang = value == 'en' ? 'en' : 'sw';
+    lang = value == 'sw' ? 'sw' : 'en';
     notifyListeners();
     _applyReminder(); // the notification speaks the chosen language
     (await SharedPreferences.getInstance()).setString('lang', lang);
